@@ -35,7 +35,7 @@
 - 相机档位（万像素）：`N × 0.0001`，向下匹配标准分辨率选型
 - 单帧数据量：`N / 1024²` MB（彩色按 3 通道 ×3），线阵为 `水平像素 × 行频(KHz) × 1000 / 1024²`
 - 建议帧率/行频：需求值 `× 1.1` 作为余量
-- 传输接口：按「单帧数据量 + 通信距离」查表推荐（USB2.0 / USB3.0 / GigE / 10GigE / Camera Link / CoaXPress）
+- 传输接口：按「单帧数据量 + 通信距离」查表推荐（USB3.0 / IEEE 1394b / Camera Link / GigE，超出量程时给 10GigE / CoaXPress 建议）
 - 实际选型：`像元 = 芯片宽 / 像素宽`，`实际精度 = FOV / 像素数`，`分辨率(lp/mm) = 1 / (2 × 精度)`，`实际像素 = 宽 × 高`
 
 **镜头选型**
@@ -72,24 +72,28 @@
 
 | 路径 | 说明 |
 |---|---|
-| [index.html](index.html) | 原型外壳：In-Sight 风格的作业窗体（标题栏、菜单、工具栏、编辑栏、函数树），当前为界面骨架与交互脚本，尚未接入计算模块 |
+| [index.html](index.html) | 移动端单页计算器：相机 / 镜头 / 光源 / 飞拍 / 旋转中心五个页签，输入即算、离线可用 |
 | [assets/solid-glass.css](assets/solid-glass.css) | 「暖白玻璃」主题变量与材质样式 |
 | [assets/prism.html](assets/prism.html)、[assets/prism.png](assets/prism.png) | 图标/标识素材 |
 | [assets/JustSmart.png](assets/JustSmart.png) | 品牌素材 |
 | [LICENSE](LICENSE) | 许可证 |
 
-规划中的结构（沿用原型外壳，逐步落地计算器）：
+当前实现集中在单文件里（便于离线分享与直接打开），计算逻辑按函数分组：
 
 ```
-index.html            入口壳（移动端布局）
-css/                  主题与组件样式
-js/calc/camera.js     面阵/线阵相机选型
-js/calc/lens.js       镜头焦距、景深、光圈、接圈
-js/calc/light.js      光源选型与图解
-js/calc/flyshot.js    飞拍曝光/速度换算
-js/calc/rotation.js   旋转中心求解
-js/data/chip-size.js  靶面尺寸库（迁移自 ChipSize.xlsx）
+index.html           单页应用（内联 CSS + <script>）
+├─ CHIPS             靶面尺寸库（1/4″ ~ 1.2″，来自 ChipSize.xlsx）
+├─ calcArea/calcLine 面阵、线阵相机选型
+├─ calcLens          焦距 / FOV / WD 互算
+├─ calcAperture      光圈与进光孔径
+├─ calcDof           前后景深与总景深
+├─ calcRing          接圈与物距互换
+├─ calcFly           飞拍最大曝光 / 最大速度
+├─ calcRot3/calcRot2/calcRotPoint  旋转中心与绕点旋转
+└─ DIAG_FOV/DIAG_STRUCT            光源视场与结构示意图（内联 SVG）
 ```
+
+若要拆分为多文件，可按上表按模块拆成 `js/calc/*.js` 与 `js/data/chip-size.js`。
 
 ## 运行与调试
 

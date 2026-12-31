@@ -2,697 +2,991 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>In-Sight Vision Suite</title>
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="stylesheet" href="claude-style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ee">
+<title>移动视觉选型 · MobileVisionLab</title>
 <style>
-  /* ---------- 应用外壳：沿用 Claude 暖色极简令牌 ---------- */
   :root{
-    --panel:#ffffff;
-    --grid-line:#e9e6dd;
-    --grid-head:#f3f1e9;
-    --sel:#f8e5da;
-    --sel-head:#efd5c6;
-    --muted:#8a8272;
-    --shadow:0 14px 44px rgba(70,58,36,.12);
+    --cream:#faf6ee;--card:#fffdf8;--line:rgba(122,92,52,.16);--line-2:rgba(122,92,52,.30);
+    --ink:#3d3325;--ink-soft:#6f6151;--muted:#8b7b63;--ochre:#b07d2b;--ochre-deep:#96661f;
+    --sel:rgba(176,125,43,.14);--green:#3f9b6e;--red:#b85c52;--amber:#a8761f;
+    --shadow:0 1px 2px rgba(90,66,35,.05),0 10px 28px rgba(90,66,35,.09);
+    --radius:14px;
   }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
   body{
-    margin:0;
-    background:var(--cream-deep);
-    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
-    font-size:12px;
-    line-height:1.35;
+    min-height:100vh;
     color:var(--ink);
-    overflow:hidden;
-  }
-  button{font-family:inherit;color:inherit;}
-  .frame{height:100%;padding:10px;}
-  .win{
-    height:100%;display:flex;flex-direction:column;overflow:hidden;
-    background:var(--cream);border:1px solid var(--line);
-    border-radius:14px;box-shadow:var(--shadow);
+    font:14px/1.5 "PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 620px at 8% -10%,rgba(212,170,96,.26),transparent 62%),
+      radial-gradient(760px 560px at 106% 6%,rgba(196,150,80,.16),transparent 58%),
+      linear-gradient(158deg,#f8f3e9 0%,#f0e8da 52%,#e9ddc9 100%);
+    background-attachment:fixed;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
   }
 
-  /* ---------- 标题栏 ---------- */
-  .titlebar{
-    display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 12px;
-    background:#f8f6ef;border-bottom:1px solid var(--line);flex:0 0 auto;
+  /* ---------- 顶栏 ---------- */
+  .top{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) 14px 9px;
+    background:rgba(251,247,239,.86);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(18px) saturate(1.05);-webkit-backdrop-filter:blur(18px) saturate(1.05);
   }
-  .brand{display:flex;align-items:center;gap:8px;font-family:Georgia,"Songti SC",serif;font-size:14.5px;white-space:nowrap;}
-  .brand .lens{
-    width:20px;height:20px;border-radius:50%;flex:0 0 20px;
-    background:radial-gradient(circle at 50% 50%,#fff 0 12%,var(--coral) 14% 46%,#2c2820 48% 100%);
-    box-shadow:0 0 0 1px #e2c3b2;
+  .lens{
+    width:26px;height:26px;border-radius:50%;flex:0 0 26px;
+    background:radial-gradient(circle at 50% 50%,#fff 0 12%,#c99643 14% 46%,#2c2820 48% 100%);
+    box-shadow:0 0 0 1px rgba(150,110,60,.35),inset 0 1px 0 rgba(255,255,255,.6);
   }
-  .doc-tab{
-    display:flex;align-items:center;gap:6px;height:27px;padding:0 8px 0 9px;margin-top:9px;
-    background:var(--card);border:1px solid var(--line);border-bottom-color:transparent;
-    border-radius:9px 9px 0 0;font-size:11.5px;color:var(--ink);max-width:300px;
+  .top .txt{flex:1;min-width:0;}
+  .top strong{display:block;font-size:15px;letter-spacing:.02em;}
+  .top small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ghost{
+    flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;
+    background:rgba(255,252,246,.8);color:var(--ink-soft);font:inherit;font-size:12px;
   }
-  .doc-tab svg{width:12px;height:12px;stroke:var(--coral-deep);fill:none;stroke-width:1.4;}
-  .doc-tab .x{width:17px;height:17px;border:0;background:transparent;border-radius:4px;color:var(--ink-soft);cursor:pointer;font-size:11px;line-height:1;padding:0;}
-  .doc-tab .x:hover{background:var(--sel);color:var(--coral-deep);}
-  .spacer{flex:1;}
-  .user{font-size:10.5px;color:var(--ink-soft);letter-spacing:.04em;padding-right:4px;}
-  .win-ctrls{display:flex;gap:2px;}
-  .win-ctrls button{width:32px;height:24px;border:0;background:transparent;border-radius:6px;color:var(--ink-soft);cursor:pointer;font-size:11px;}
-  .win-ctrls button:hover{background:var(--cream-deep);color:var(--ink);}
-  .win-ctrls .close:hover{background:var(--coral);color:#fff;}
+  .ghost:active{background:var(--sel);color:var(--ochre-deep);}
 
-  /* ---------- 菜单栏 ---------- */
-  .menubar{display:flex;align-items:center;gap:2px;height:27px;padding:0 8px;border-bottom:1px solid var(--line);flex:0 0 auto;}
-  .menu{position:relative;padding:3px 9px;border-radius:6px;font-size:11.5px;cursor:pointer;color:var(--ink);}
-  .menu:hover,.menu.open{background:var(--cream-deep);}
-  .menu .dd{
-    position:absolute;top:25px;left:0;min-width:190px;z-index:80;display:none;
-    background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;
+  /* ---------- 页面与卡片 ---------- */
+  main{max-width:560px;margin:0 auto;padding:10px 12px 6px;}
+  .page{display:none;}
+  .page.on{display:block;}
+  .card{
+    background:rgba(255,253,248,.86);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:12px 13px;margin-bottom:11px;
+    backdrop-filter:blur(14px) saturate(1.03);-webkit-backdrop-filter:blur(14px) saturate(1.03);
   }
-  .menu.open .dd{display:block;}
-  .dd-item{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:6px 9px;border-radius:6px;font-size:11.5px;white-space:nowrap;cursor:pointer;}
-  .dd-item:hover{background:var(--sel);color:var(--coral-deep);}
-  .dd-item span{font-size:10px;color:var(--ink-soft);}
-  .dd-sep{height:1px;background:var(--line);margin:4px 6px;}
-  .menubar .user{margin-left:auto;}
+  .card > h2{margin:0;font-size:14.5px;letter-spacing:.01em;}
+  .card > .hint{margin:3px 0 8px;font-size:11.5px;color:var(--muted);line-height:1.55;}
+  .card > h2 + .hint:last-child{margin-bottom:0;}
 
-  /* ---------- 工具栏 ---------- */
-  .toolbar{
-    display:flex;align-items:center;gap:1px;height:33px;padding:0 8px;
-    background:#fcfbf7;border-bottom:1px solid var(--line);flex:0 0 auto;
+  /* ---------- 分段控件 ---------- */
+  .seg{display:flex;gap:5px;padding:4px;margin:0 0 8px;border-radius:12px;background:rgba(176,125,43,.09);}
+  .seg button{
+    flex:1;height:34px;border:0;border-radius:9px;background:transparent;
+    font:inherit;font-size:12.5px;color:var(--ink-soft);padding:0 2px;
   }
-  .tb{
-    width:26px;height:25px;display:grid;place-items:center;padding:0;cursor:pointer;
-    background:transparent;border:1px solid transparent;border-radius:7px;color:#514b3e;
-  }
-  .tb:hover{background:var(--cream-deep);border-color:var(--line);}
-  .tb.active{background:var(--sel);border-color:#ecc9b6;color:var(--coral-deep);}
-  .tb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
-  .tb.txt{font-size:11.5px;font-weight:600;}
-  .tb-sep{width:1px;height:18px;background:var(--line);margin:0 4px;flex:0 0 1px;}
-  .tb-label{font-size:10.5px;color:var(--ink-soft);letter-spacing:.06em;margin-left:5px;}
-  .tb-right{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--ink-soft);font-size:10.5px;}
-  .mini{
-    border:1px solid var(--line);background:var(--card);border-radius:6px;
-    font-family:inherit;font-size:10.5px;color:var(--ink);padding:2px 5px;outline:none;
-  }
-  .mini:focus{border-color:var(--coral);}
-  .zoom{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:2px 5px 2px 7px;}
-  .zoom select{border:0;background:transparent;font-size:10.5px;color:var(--ink);outline:none;}
+  .seg button.on{background:#fffdf8;color:var(--ochre-deep);font-weight:600;box-shadow:0 2px 8px rgba(120,85,35,.13);}
 
-  /* ---------- 编辑栏 ---------- */
-  .formulabar{
-    display:flex;align-items:center;gap:5px;height:31px;padding:0 8px;
-    background:#fcfbf7;border-bottom:1px solid var(--line);flex:0 0 auto;
+  /* ---------- 输入行 ---------- */
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 0;border-bottom:1px dashed var(--line);
   }
-  .font-select{width:112px;}
-  .size-select{width:48px;}
-  .name-box{
-    width:70px;height:22px;display:flex;align-items:center;padding:0 7px;
-    background:var(--card);border:1px solid var(--line);border-radius:6px;
-    font-size:10.5px;color:var(--ink-soft);
+  .row:last-of-type{border-bottom:0;}
+  .row > span:first-child{font-size:13px;color:var(--ink-soft);}
+  .row > span:first-child em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:4px;}
+  .inp{
+    display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;
+    border:1px solid var(--line-2);border-radius:11px;background:rgba(255,253,248,.9);
   }
-  .fx-wrap{flex:1;display:flex;align-items:center;gap:4px;min-width:0;}
-  .fx-input{
-    flex:1;height:22px;min-width:0;padding:0 8px;font-size:11px;
-    font-family:"Cascadia Code",Consolas,monospace;color:var(--ink);
-    background:var(--card);border:1px solid var(--line);border-radius:6px;outline:none;
+  .inp:focus-within{border-color:var(--ochre);box-shadow:0 0 0 3px rgba(176,125,43,.16);}
+  .inp input{
+    width:86px;border:0;background:transparent;outline:none;
+    font:inherit;font-size:16px;text-align:right;color:var(--ink);
+    font-variant-numeric:tabular-nums;
   }
-  .fx-input:focus{border-color:var(--coral);}
-  .fx-btn{width:30px;height:22px;}
+  .inp input::-webkit-outer-spin-button,.inp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .inp input[type=number]{-moz-appearance:textfield;}
+  .inp i{font-style:normal;font-size:11px;color:var(--muted);min-width:26px;}
+  .inp select{
+    height:38px;border:0;background:transparent;outline:none;
+    font:inherit;font-size:14px;color:var(--ink);padding-right:2px;
+  }
 
-  /* ---------- 工作区 ---------- */
-  .workspace{flex:1;display:flex;min-height:0;}
-  .left{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;}
+  /* ---------- 结果 ---------- */
+  .res{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink-soft);}
+  .res:last-child{border-bottom:0;}
+  .res b{font-weight:600;font-size:14px;color:var(--ochre-deep);font-variant-numeric:tabular-nums;text-align:right;}
+  .res.key b{font-size:17px;}
+  .res.warn b{color:var(--amber);}
+  .divider{height:1px;background:var(--line);margin:10px 0 4px;}
+  .cap{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin:10px 0 2px;}
+  .note{
+    margin-top:9px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+    border-left:2px solid var(--ochre);background:rgba(255,251,242,.7);
+    font-size:11.5px;color:var(--ink-soft);line-height:1.6;
+  }
 
-  .gridwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);}
-  table.sheet{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:10.5px;color:var(--ink);}
-  .sheet th,.sheet td{
-    height:17px;padding:0 4px;background:var(--panel);
-    border-right:1px solid var(--grid-line);border-bottom:1px solid var(--grid-line);
-    overflow:hidden;white-space:nowrap;
+  /* ---------- 光源选择 ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{
+    padding:8px 13px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,253,248,.9);
+    font-size:12.5px;color:var(--ink-soft);
   }
-  .sheet thead th{
-    position:sticky;top:0;z-index:3;height:16px;font-size:9.5px;font-weight:500;
-    color:var(--ink-soft);background:var(--grid-head);text-align:center;
+  .chip.on{background:var(--sel);border-color:rgba(176,125,43,.55);color:var(--ochre-deep);font-weight:600;}
+  .diag{
+    margin-top:10px;border:1px solid var(--line);border-radius:12px;
+    background:rgba(255,252,246,.72);padding:6px;
   }
-  .sheet tbody th{
-    position:sticky;left:0;z-index:2;width:34px;min-width:34px;max-width:34px;
-    font-size:9.5px;font-weight:400;color:var(--ink-soft);background:var(--grid-head);text-align:center;
+  .diag svg{display:block;width:100%;height:auto;}
+  .diag p{margin:4px 2px 2px;font-size:11.5px;color:var(--ink-soft);line-height:1.6;}
+  .ringcolor{
+    width:78px;height:78px;border-radius:50%;margin:8px auto 0;
+    background:conic-gradient(#e2574c,#e8a13a,#e3d24a,#5aa85e,#4a9fd4,#4a5fc0,#9a5ac0,#e2574c);
+    box-shadow:inset 0 0 0 14px rgba(255,253,248,.92),0 2px 10px rgba(90,66,35,.12);
   }
-  .sheet thead th.corner{left:0;z-index:4;width:34px;min-width:34px;}
-  .sheet td{width:62px;min-width:62px;max-width:62px;cursor:cell;}
-  .sheet th.col-sel,.sheet th.row-sel{background:var(--sel-head);color:var(--coral-deep);}
-  .sheet td.cur{background:var(--sel);box-shadow:inset 0 0 0 2px var(--coral);}
-  .sheet tbody td:hover{background:#fbf7f2;}
-  .cell-img{display:flex;align-items:center;gap:3px;color:var(--ink);}
-  .cell-img svg{width:11px;height:11px;stroke:var(--coral-deep);fill:none;stroke-width:1.5;}
+  ul.kb{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink-soft);line-height:1.75;}
+  ul.kb b{color:var(--ink);}
 
-  /* ---------- 右侧函数面板 ---------- */
-  .side{
-    width:262px;min-width:262px;display:flex;flex-direction:column;min-height:0;
-    background:#fcfbf7;border-left:1px solid var(--line);
+  /* ---------- 底部页签 ---------- */
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:2px;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:rgba(251,247,239,.94);border-top:1px solid var(--line);
+    backdrop-filter:blur(20px) saturate(1.06);-webkit-backdrop-filter:blur(20px) saturate(1.06);
   }
-  .side-head{
-    flex:0 0 auto;padding:7px 10px;font-size:11.5px;font-weight:600;letter-spacing:.02em;
-    background:var(--cream);border-bottom:1px solid var(--line);
+  .tabs button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:5px 0 3px;border:0;border-radius:11px;background:transparent;
+    font:inherit;font-size:11px;color:var(--muted);
   }
-  .side-tools{flex:0 0 auto;padding:7px 10px 6px;display:flex;flex-direction:column;gap:5px;border-bottom:1px solid var(--line);}
-  .side-tools select{width:100%;height:23px;}
-  .filter-row{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-soft);}
-  .filter-row input{flex:1;height:21px;min-width:0;}
-  .tree{flex:1;min-height:0;overflow:auto;padding:5px 6px 8px 8px;font-size:11px;}
-  .tree-item{
-    display:flex;align-items:center;gap:5px;padding:2px 3px;border-radius:5px;
-    cursor:pointer;white-space:nowrap;
-  }
-  .tree-item:hover{background:var(--cream-deep);}
-  .tree-item.sel{background:var(--sel);color:var(--coral-deep);font-weight:600;}
-  .caret{flex:0 0 9px;width:9px;text-align:center;font-size:8px;color:var(--muted);}
-  .ficon{
-    flex:0 0 12px;width:12px;height:12px;display:grid;place-items:center;
-    border-radius:3px;background:#efeade;color:var(--coral-deep);
-    font-size:8.5px;font-weight:700;line-height:1;
-  }
-  .ficon.fn{background:#f6eee8;font-family:Georgia,serif;font-size:9px;}
-  .tree-children{margin-left:13px;padding-left:3px;border-left:1px dashed #e3ddcf;}
-  .tree-desc{
-    flex:0 0 auto;max-height:92px;overflow:auto;padding:7px 10px;
-    border-top:1px solid var(--line);background:var(--cream);font-size:10.5px;color:var(--ink-soft);
-  }
-  .tree-desc b{
-    display:block;margin-bottom:3px;color:var(--ink);font-size:10px;font-weight:600;
-    font-family:"Cascadia Code",Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .side-tabs{flex:0 0 auto;display:flex;border-top:1px solid var(--line);background:var(--cream);}
-  .side-tab{
-    flex:1;padding:6px 2px 5px;border:0;border-top:2px solid transparent;background:transparent;
-    font-size:10px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;
-  }
-  .side-tab:hover{color:var(--ink);}
-  .side-tab.on{color:var(--coral-deep);border-top-color:var(--coral);background:var(--card);font-weight:600;}
-  .pane{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;min-height:0;}
-  .pane[hidden]{display:none !important;}
-  .pane .field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--ink-soft);}
-  .pane .field input,.pane .field select{width:118px;height:22px;}
-  .pane .empty{
-    margin:auto;text-align:center;color:var(--muted);font-size:10.5px;line-height:1.8;
-  }
-  .pane .empty svg{width:32px;height:32px;stroke:#cfc7b6;fill:none;stroke-width:1.2;margin-bottom:6px;}
-  .pane .btn{
-    margin-top:2px;height:24px;border:1px solid #e6c9b8;background:var(--sel);
-    color:var(--coral-deep);border-radius:7px;font-size:10.5px;cursor:pointer;
-  }
-  .pane .btn:hover{background:#f4d9cb;}
+  .tabs button.on{background:var(--sel);color:var(--ochre-deep);font-weight:600;}
+  .tabs svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 
-  /* ---------- 底部记录/回放 ---------- */
-  .dock{height:150px;flex:0 0 auto;display:flex;flex-direction:column;background:#fcfbf7;border-top:1px solid var(--line);}
-  .dock.hidden{display:none;}
-  .dock-head{flex:0 0 auto;display:flex;align-items:center;gap:4px;height:25px;padding:0 6px 0 10px;background:var(--cream);border-bottom:1px solid var(--line);}
-  .dock-title{flex:1;font-size:11px;font-weight:600;color:var(--ink);}
-  .dock-head .tb{width:21px;height:20px;}
-  .dock-head .tb svg{width:12px;height:12px;}
-  .dock-body{flex:1;min-height:0;display:grid;place-items:center;color:#d3ccbc;}
-  .dock-body svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.1;}
-  .dock-foot{flex:0 0 auto;display:flex;align-items:center;gap:3px;height:31px;padding:0 8px;border-top:1px solid var(--line);}
-  .dock-foot .tb{width:24px;height:23px;}
-  .dock-foot .tb svg{width:14px;height:14px;}
-  .rec-dot{width:13px;height:13px;border:0;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px #f7e1d6;cursor:pointer;margin:0 3px;}
-  .rec-dot.on{animation:pulse 1.1s infinite;}
-  @keyframes pulse{50%{box-shadow:0 0 0 5px #f7e1d6;}}
-  .delay{display:flex;align-items:center;gap:5px;margin:0 5px 0 7px;font-size:10px;color:var(--ink-soft);white-space:nowrap;}
-  .delay input{width:50px;height:20px;text-align:right;}
-  .dock-tabs{flex:0 0 auto;display:flex;height:22px;background:var(--cream);border-top:1px solid var(--line);}
-  .dock-tab{
-    padding:3px 13px 2px;border:0;border-top:2px solid transparent;border-right:1px solid var(--line);
-    background:transparent;font-size:10px;color:var(--ink-soft);cursor:pointer;
+  /* ---------- 说明浮层 ---------- */
+  .sheet{
+    position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;
+    background:rgba(72,55,33,.32);
   }
-  .dock-tab.on{background:var(--card);border-top-color:var(--coral);color:var(--coral-deep);font-weight:600;}
-  .chart-pane{flex:1;display:flex;align-items:flex-end;gap:10px;padding:12px 16px 8px;}
-  .chart-pane i{flex:0 0 26px;background:var(--sel);border:1px solid #e8cfc1;border-radius:4px 4px 0 0;}
-
-  /* ---------- 状态栏 ---------- */
-  .statusbar{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:14px;height:22px;padding:0 12px;background:var(--cream);border-top:1px solid var(--line);font-size:10px;color:var(--ink-soft);}
-  .statusbar .off{display:inline-flex;align-items:center;gap:5px;}
-  .statusbar .off::before{content:"";width:6px;height:6px;border-radius:50%;background:#c9c2b2;}
-  .statusbar .off.online::before{background:#6a9a6a;}
-
-  @media (max-width:1000px){
-    .side{width:222px;min-width:222px;}
-    .dock{height:128px;}
-    .brand{font-size:13px;}
+  .sheet.on{display:flex;}
+  .sheet .body{
+    width:100%;max-width:560px;margin:0 auto;max-height:82vh;overflow:auto;
+    background:rgba(255,252,246,.97);border-radius:18px 18px 0 0;border:1px solid var(--line);
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(80,60,30,.22);
   }
+  .sheet h3{margin:0 0 8px;font-size:15px;}
+  .sheet p{margin:0 0 9px;font-size:12.5px;color:var(--ink-soft);line-height:1.75;}
+  .sheet .ok{width:100%;height:38px;margin-top:4px;border:1px solid #9c6b24;border-radius:11px;
+    background:linear-gradient(180deg,#bd8a36,#a8742a);color:#fffaf0;font:inherit;font-size:13.5px;}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 1.8h5.2L13 5.6v8.6H4z"/><path d="M9.2 1.8v3.8H13"/></symbol>
-  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.8 4.2h4l1.4 1.6h6.9v7.4H1.8z"/><path d="M1.8 4.2V2.8h4.4l1.2 1.4"/></symbol>
-  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.5 2.5h9l2 2v9h-11z"/><path d="M5 2.5h5v3.5H5zM5 9h6v4.5H5z"/></symbol>
-  <symbol id="i-print" viewBox="0 0 16 16"><path d="M4.5 6V2.5h7V6"/><path d="M3 6h10a1.5 1.5 0 0 1 1.5 1.5v4H12v-2H4v2H1.5v-4A1.5 1.5 0 0 1 3 6z"/><path d="M4 11.5h8"/></symbol>
-  <symbol id="i-cut" viewBox="0 0 16 16"><circle cx="4" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><path d="M5.2 10.7 11 2.5M10.8 10.7 5 2.5"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V2.5h8"/></symbol>
-  <symbol id="i-paste" viewBox="0 0 16 16"><path d="M5.5 3H4v11h8V3h-1.5"/><rect x="5.5" y="1.8" width="5" height="2.6" rx=".8"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M6 3.5 3 6.5l3 3"/><path d="M3 6.5h6.2A3.8 3.8 0 0 1 13 10.3v.2"/></symbol>
-  <symbol id="i-redo" viewBox="0 0 16 16"><path d="m10 3.5 3 3-3 3"/><path d="M13 6.5H6.8A3.8 3.8 0 0 0 3 10.3v.2"/></symbol>
-  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.6 9.4 9.4 6.6"/><path d="M7.4 4.6 8.6 3.4a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.2"/><path d="M8.6 11.4 7.4 12.6a2.6 2.6 0 0 1-3.7-3.7l1.2-1.2"/></symbol>
-  <symbol id="i-align-l" viewBox="0 0 16 16"><path d="M2.5 3.5h11M2.5 6.7h7M2.5 9.9h11M2.5 13.1h7"/></symbol>
-  <symbol id="i-align-c" viewBox="0 0 16 16"><path d="M2.5 3.5h11M4.5 6.7h7M2.5 9.9h11M4.5 13.1h7"/></symbol>
-  <symbol id="i-align-r" viewBox="0 0 16 16"><path d="M2.5 3.5h11M6.5 6.7h7M2.5 9.9h11M6.5 13.1h7"/></symbol>
-  <symbol id="i-merge" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="1"/><path d="M6 4v8M10 4v8"/><path d="m7.6 8 2.4 0"/></symbol>
-  <symbol id="i-wrap" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h8.5a2 2 0 1 1 0 4H9"/><path d="m10 10.5-1.5 1.5L10 13.5"/><path d="M2.5 12h4"/></symbol>
-  <symbol id="i-color" viewBox="0 0 16 16"><path d="m4.5 10.5 3-7 3 7M5.6 8h3.8"/><path d="M2.5 13.5h11"/></symbol>
-  <symbol id="i-border" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M2.5 8h11M8 2.5v11"/></symbol>
-  <symbol id="i-fill" viewBox="0 0 16 16"><path d="m3.5 7.5 4.8-4.8 4.7 4.7-4.7 4.8z"/><path d="m3.5 7.5 4.7 4.7"/><path d="M13.5 11.2c.9 1.2.9 2 0 2.3-.8.3-1.2-.6-.5-1.6z"/></symbol>
-  <symbol id="i-sort" viewBox="0 0 16 16"><path d="M4.5 3v10M2.5 11l2 2 2-2"/><path d="M8.5 5h5M8.5 8h4M8.5 11h3"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2.5 13.5v-9M2.5 13.5h11"/><path d="M5 11V7M8 11V4.5M11 11V8.5"/></symbol>
-  <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.2 6.3c0-1 .8-1.7 1.8-1.7s1.8.7 1.8 1.7c0 1.4-1.8 1.5-1.8 3"/><circle cx="8" cy="12" r=".7" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.8 4.5h4l1.3 1.5h7.1v7.2H1.8z"/></symbol>
-  <symbol id="i-image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="5.6" cy="6.2" r="1.1"/><path d="m2.8 11.6 3.4-3.3 2.2 2.1 2-1.9 2.7 2.6"/></symbol>
-  <symbol id="i-fx" viewBox="0 0 16 16"><path d="M10.5 2.8c-1.5-.5-2.4.4-2.4 2v8.4"/><path d="M5.5 7h5"/><path d="M12.8 7v6"/><path d="M10.8 10h4"/></symbol>
-  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2 12 8l-7 4.8z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M6 3.5v9M10 3.5v9"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 16 16"><rect x="4.2" y="4.2" width="7.6" height="7.6" rx=".8"/></symbol>
-  <symbol id="i-first" viewBox="0 0 16 16"><path d="M4 3.5v9"/><path d="m12 4-6 4 6 4z"/></symbol>
-  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M11 3.5 5 8l6 4.5z"/></symbol>
-  <symbol id="i-next" viewBox="0 0 16 16"><path d="M5 3.5 11 8l-6 4.5z"/></symbol>
-  <symbol id="i-last" viewBox="0 0 16 16"><path d="M12 3.5v9"/><path d="m4 4 6 4-6 4z"/></symbol>
-  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></symbol>
-  <symbol id="i-min" viewBox="0 0 16 16"><path d="M4 9.5h8"/></symbol>
-  <symbol id="i-max" viewBox="0 0 16 16"><rect x="4.2" y="4.2" width="7.6" height="7.6"/></symbol>
-  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/></symbol>
-  <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.5 8 2.8l5.5 4.7"/><path d="M4 7v6h8V7"/></symbol>
-</svg>
 
-<div class="frame">
-  <div class="win">
+<header class="top">
+  <span class="lens"></span>
+  <div class="txt">
+    <strong>移动视觉选型</strong>
+    <small>MobileVisionLab · 机器视觉工具箱 V4.0 移动版</small>
+  </div>
+  <button class="ghost" id="btnAbout">说明</button>
+</header>
 
-    <div class="titlebar">
-      <div class="brand"><span class="lens"></span>In-Sight Vision Suite</div>
-      <div class="doc-tab">
-        <svg><use href="#i-home"/></svg>
-        <span>未保存作业①@thinkbook14</span>
-        <button class="x" title="关闭">✕</button>
-      </div>
-      <div class="spacer"></div>
-      <div class="win-ctrls">
-        <button title="最小化">—</button>
-        <button title="最大化">☐</button>
-        <button class="close" title="关闭">✕</button>
-      </div>
-    </div>
+<main>
 
-    <div class="menubar">
-      <div class="menu">文件(F)
-        <div class="dd">
-          <div class="dd-item">新建作业 <span>Ctrl+N</span></div>
-          <div class="dd-item">打开作业… <span>Ctrl+O</span></div>
-          <div class="dd-item">保存作业 <span>Ctrl+S</span></div>
-          <div class="dd-sep"></div>
-          <div class="dd-item">另存为…</div>
-          <div class="dd-item">打印… <span>Ctrl+P</span></div>
-          <div class="dd-sep"></div>
-          <div class="dd-item">退出</div>
-        </div>
+  <!-- ================= 相机 ================= -->
+  <section class="page on" id="page-camera">
+    <div class="card">
+      <h2>工业相机选型</h2>
+      <p class="hint">按视野与检测精度反推最小像素、数据量与推荐接口。</p>
+      <div class="seg" data-seg="acType">
+        <button data-v="area" class="on">面阵相机</button>
+        <button data-v="line">线阵相机</button>
       </div>
-      <div class="menu">传感器
-        <div class="dd">
-          <div class="dd-item">联机</div>
-          <div class="dd-item">脱机</div>
-          <div class="dd-sep"></div>
-          <div class="dd-item">触发设置…</div>
-          <div class="dd-item">标定…</div>
-        </div>
-      </div>
-      <div class="menu">视图(V)
-        <div class="dd">
-          <div class="dd-item" id="miSide">函数面板</div>
-          <div class="dd-item" id="miDock">记录/回放</div>
-          <div class="dd-sep"></div>
-          <div class="dd-item">显示网格线</div>
-          <div class="dd-item">显示缩略图</div>
-        </div>
-      </div>
-      <div class="menu">帮助
-        <div class="dd">
-          <div class="dd-item">帮助主题 <span>F1</span></div>
-          <div class="dd-item">检查更新</div>
-          <div class="dd-sep"></div>
-          <div class="dd-item">关于 In-Sight Vision Suite</div>
-        </div>
-      </div>
-      <div class="user">admin</div>
-    </div>
 
-    <div class="toolbar" id="tb1"></div>
-    <div class="toolbar" id="tb2"></div>
+      <!-- 面阵 -->
+      <div id="acArea">
+        <div class="cap">初步估算</div>
+        <label class="row"><span>视野宽 FOV</span><span class="inp"><input id="acFovW" type="number" step="any" inputmode="decimal" value="120"><i>mm</i></span></label>
+        <label class="row"><span>视野高 FOV</span><span class="inp"><input id="acFovH" type="number" step="any" inputmode="decimal" value="90"><i>mm</i></span></label>
+        <label class="row"><span>检测精度</span><span class="inp"><input id="acAcc" type="number" step="any" inputmode="decimal" value="0.09"><i>mm/px</i></span></label>
+        <label class="row"><span>帧率要求</span><span class="inp"><input id="acFps" type="number" step="any" inputmode="decimal" value="60"><i>fps</i></span></label>
+        <label class="row"><span>通信距离</span><span class="inp"><input id="acDist" type="number" step="any" inputmode="decimal" value="50"><i>m</i></span></label>
+        <label class="row"><span>颜色要求</span><span class="inp"><select id="acColor"><option value="0">黑白</option><option value="1">彩色</option></select></span></label>
+        <label class="row"><span>拍照方式</span><span class="inp"><select id="acMotion"><option value="0">静止</option><option value="1">运动</option></select></span></label>
 
-    <div class="formulabar">
-      <select class="mini font-select" title="字体"><option>Arial</option><option>Calibri</option><option>Microsoft YaHei</option></select>
-      <select class="mini size-select" title="字号"><option>9</option><option>10</option><option>11</option><option>12</option></select>
-      <button class="tb txt" title="粗体">B</button>
-      <button class="tb txt" title="斜体"><i>I</i></button>
-      <button class="tb txt" title="下划线"><u>U</u></button>
-      <span class="tb-sep"></span>
-      <button class="tb" title="左对齐"><svg><use href="#i-align-l"/></svg></button>
-      <button class="tb" title="居中"><svg><use href="#i-align-c"/></svg></button>
-      <button class="tb" title="右对齐"><svg><use href="#i-align-r"/></svg></button>
-      <button class="tb" title="合并单元格"><svg><use href="#i-merge"/></svg></button>
-      <button class="tb" title="自动换行"><svg><use href="#i-wrap"/></svg></button>
-      <span class="name-box" id="nameBox">A0</span>
-      <div class="fx-wrap">
-        <input class="fx-input" id="fxInput" value="=AcquireImage()" spellcheck="false">
-        <button class="tb fx-btn" title="插入函数"><svg><use href="#i-fx"/></svg></button>
+        <div class="divider"></div>
+        <div class="res"><span>宽度方向最小像素</span><b id="acNw">—</b></div>
+        <div class="res"><span>高度方向最小像素</span><b id="acNh">—</b></div>
+        <div class="res key"><span>最小总像素</span><b id="acN">—</b></div>
+        <div class="res"><span>相机像素（万 / MP）</span><b id="acMp">—</b></div>
+        <div class="res"><span>单帧数据量</span><b id="acMb">—</b></div>
+        <div class="res"><span>采集带宽</span><b id="acBw">—</b></div>
+        <div class="res"><span>建议帧率</span><b id="acSugFps">—</b></div>
+        <div class="res key"><span>推荐接口</span><b id="acIf">—</b></div>
+        <div class="res"><span>曝光方式</span><b id="acExp">—</b></div>
+        <div class="res"><span>相机颜色</span><b id="acColorOut">—</b></div>
+      </div>
+
+      <!-- 线阵 -->
+      <div id="acLine" hidden>
+        <div class="cap">初步估算</div>
+        <label class="row"><span>扫描宽度</span><span class="inp"><input id="lcWidth" type="number" step="any" inputmode="decimal" value="75"><i>mm</i></span></label>
+        <label class="row"><span>检测精度</span><span class="inp"><input id="lcAcc" type="number" step="any" inputmode="decimal" value="0.02"><i>mm/px</i></span></label>
+        <label class="row"><span>运动速度</span><span class="inp"><input id="lcSpeed" type="number" step="any" inputmode="decimal" value="1000"><i>mm/s</i></span></label>
+        <label class="row"><span>通信距离</span><span class="inp"><input id="lcDist" type="number" step="any" inputmode="decimal" value="4"><i>m</i></span></label>
+        <label class="row"><span>颜色要求</span><span class="inp"><select id="lcColor"><option value="0">黑白</option><option value="1">彩色</option></select></span></label>
+
+        <div class="divider"></div>
+        <div class="res key"><span>相机分辨率应不低于</span><b id="lcPix">—</b></div>
+        <div class="res"><span>所需行频</span><b id="lcKhz">—</b></div>
+        <div class="res"><span>建议行频（+10%）</span><b id="lcKhzSug">—</b></div>
+        <div class="res"><span>数据量</span><b id="lcBw">—</b></div>
+        <div class="res key"><span>推荐接口</span><b id="lcIf">—</b></div>
+        <div class="res"><span>相机颜色</span><b id="lcColorOut">—</b></div>
+        <div class="note">行频估算 = 运动速度 ÷ 检测精度；数据量按「水平像素 × 行频 × 1000 ÷ 1024²」计算，彩色按 3 通道 ×3。</div>
       </div>
     </div>
 
-    <div class="workspace">
-      <div class="left">
-        <div class="gridwrap">
-          <table class="sheet" id="sheet"></table>
-        </div>
+    <div class="card">
+      <h2>相机实际选型校验</h2>
+      <p class="hint">已知相机像素与靶面，核算像元、分辨率与实际精度。</p>
+      <label class="row"><span>像素宽</span><span class="inp"><input id="acPixW" type="number" step="any" inputmode="decimal" value="1400"><i>px</i></span></label>
+      <label class="row"><span>像素高</span><span class="inp"><input id="acPixH" type="number" step="any" inputmode="decimal" value="1200"><i>px</i></span></label>
+      <label class="row"><span>芯片尺寸</span><span class="inp"><select id="acChip"></select></span></label>
+      <div class="divider"></div>
+      <div class="res"><span>靶面尺寸（宽×高）</span><b id="acChipWh">—</b></div>
+      <div class="res key"><span>参考像元</span><b id="acPixelSize">—</b></div>
+      <div class="res"><span>相机分辨率</span><b id="acLp">—</b></div>
+      <div class="res"><span>实际精度（按上方视野宽）</span><b id="acRealAcc">—</b></div>
+      <div class="res"><span>实际像素</span><b id="acRealPix">—</b></div>
+    </div>
+  </section>
 
-        <div class="dock" id="dock">
-          <div class="dock-head">
-            <span class="dock-title">记录/回放</span>
-            <button class="tb" title="最小化"><svg><use href="#i-min"/></svg></button>
-            <button class="tb" id="dockClose" title="关闭"><svg><use href="#i-close"/></svg></button>
-          </div>
-          <div id="dockRecord" style="display:flex;flex-direction:column;flex:1;min-height:0">
-            <div class="dock-body"><svg><use href="#i-image"/></svg></div>
-            <div class="dock-foot">
-              <button class="tb" title="记录设置"><svg><use href="#i-gear"/></svg></button>
-              <button class="tb" title="打开记录"><svg><use href="#i-folder"/></svg></button>
-              <span class="tb-label">图像</span>
-              <input class="mini" id="recCount" value="0" style="width:46px;text-align:right">
-              <select class="mini" title="图像格式" style="width:58px"><option>Bmp</option><option>Jpg</option><option>Png</option></select>
-              <button class="rec-dot" id="recDot" title="开始/停止记录"></button>
-              <span class="tb-sep"></span>
-              <span class="delay">延迟(ms):<input class="mini" id="delayMs" value="200"></span>
-              <button class="tb" title="播放"><svg><use href="#i-play"/></svg></button>
-              <button class="tb" title="暂停"><svg><use href="#i-pause"/></svg></button>
-              <button class="tb" title="停止"><svg><use href="#i-stop"/></svg></button>
-              <span class="tb-sep"></span>
-              <button class="tb" title="第一帧"><svg><use href="#i-first"/></svg></button>
-              <button class="tb" title="上一帧"><svg><use href="#i-prev"/></svg></button>
-              <button class="tb" title="下一帧"><svg><use href="#i-next"/></svg></button>
-              <button class="tb" title="最后一帧"><svg><use href="#i-last"/></svg></button>
-            </div>
-          </div>
-          <div class="chart-pane" id="dockCharts" style="display:none">
-            <i style="height:34%"></i><i style="height:58%"></i><i style="height:46%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:88%"></i>
-          </div>
-          <div class="dock-tabs">
-            <button class="dock-tab on" data-dock="record">记录/回放</button>
-            <button class="dock-tab" data-dock="charts">Charts</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="side">
-        <div class="side-head">函数</div>
-        <div id="sideMain" style="display:flex;flex-direction:column;flex:1;min-height:0">
-          <div class="side-tools">
-            <select class="mini" title="函数分类"><option>全部函数</option><option>最近使用</option></select>
-            <div class="filter-row"><span>Filter:</span><input class="mini" id="filterInput" spellcheck="false"></div>
-          </div>
-          <div class="tree" id="tree"></div>
-          <div class="tree-desc" id="treeDesc">
-            <b>Choose(Index, Val0, [Val1, ...])</b>
-            返回可变长度列表中的被检索参数的值。
-          </div>
-        </div>
-        <div class="pane" id="paneAcquire" hidden>
-          <div class="field">图像源<select class="mini"><option>相机 1</option><option>模拟图像</option></select></div>
-          <div class="field">曝光(ms)<input class="mini" value="12.0"></div>
-          <div class="field">增益(dB)<input class="mini" value="0.0"></div>
-          <div class="field">触发<select class="mini"><option>连续</option><option>软触发</option><option>硬件触发</option></select></div>
-          <button class="btn">单次采集</button>
-        </div>
-        <div class="pane" id="paneEasy" hidden>
-          <div class="empty">
-            <svg><use href="#i-image"/></svg>
-            实时视图未连接<br>联机后显示相机画面
-          </div>
-        </div>
-        <div class="pane" id="paneJob" hidden>
-          <div class="empty">
-            <svg><use href="#i-help"/></svg>
-            作业验证未运行<br>运行作业后在此查看验证结果
-          </div>
-        </div>
-        <div class="side-tabs">
-          <button class="side-tab on" data-pane="fn">函数</button>
-          <button class="side-tab" data-pane="acquire">采集</button>
-          <button class="side-tab" data-pane="easy">EasyView</button>
-          <button class="side-tab" data-pane="job">Job Validation</button>
-        </div>
-      </div>
+  <!-- ================= 镜头 ================= -->
+  <section class="page" id="page-lens">
+    <div class="card">
+      <h2>工业镜头选型</h2>
+      <p class="hint">先设定相机参数，再按「焦距 / FOV / WD」三选一求解。</p>
+      <div class="cap">1. 设定相机参数</div>
+      <label class="row"><span>像素宽</span><span class="inp"><input id="lnPixW" type="number" step="any" inputmode="decimal" value="2448"><i>px</i></span></label>
+      <label class="row"><span>像素高</span><span class="inp"><input id="lnPixH" type="number" step="any" inputmode="decimal" value="2048"><i>px</i></span></label>
+      <label class="row"><span>芯片尺寸</span><span class="inp"><select id="lnChip"></select></span></label>
+      <div class="divider"></div>
+      <div class="res"><span>靶面尺寸（宽×高）</span><b id="lnChipWh">—</b></div>
+      <div class="res"><span>像元尺寸</span><b id="lnPixelSize">—</b></div>
+      <div class="res"><span>总像素</span><b id="lnPixels">—</b></div>
     </div>
 
-    <div class="statusbar">
-      <span id="total">合计: 0.0 毫秒</span>
-      <span class="off" id="connState">脱机</span>
+    <div class="card">
+      <div class="cap">2. 选型参数设定</div>
+      <div class="seg" data-seg="lnMode">
+        <button data-v="focal" class="on">计算焦距</button>
+        <button data-v="fov">计算 FOV</button>
+        <button data-v="wd">计算 WD</button>
+      </div>
+      <label class="row"><span>工作距离 WD</span><span class="inp"><input id="lnWd" type="number" step="any" inputmode="decimal" value="300"><i>mm</i></span></label>
+      <label class="row"><span>视野宽 FOV</span><span class="inp"><input id="lnFovW" type="number" step="any" inputmode="decimal" value="100"><i>mm</i></span></label>
+      <label class="row"><span>视野高 FOV</span><span class="inp"><input id="lnFovH" type="number" step="any" inputmode="decimal" value="80"><i>mm</i></span></label>
+      <label class="row"><span>焦距 f<em id="lnTag">自动</em></span><span class="inp"><input id="lnF" type="number" step="any" inputmode="decimal" value="16"><i>mm</i></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>焦距 f</span><b id="lnFout">—</b></div>
+      <div class="res"><span>视野 FOV</span><b id="lnFovOut">—</b></div>
+      <div class="res"><span>工作距离 WD</span><b id="lnWdOut">—</b></div>
+      <div class="res"><span>视场角（水平 / 垂直）</span><b id="lnAngle">—</b></div>
+      <div class="res"><span>光学倍率 β</span><b id="lnBeta">—</b></div>
+      <div class="res"><span>检测精度</span><b id="lnAcc">—</b></div>
+      <div class="res"><span>镜头分辨率</span><b id="lnLp">—</b></div>
     </div>
 
+    <div class="card">
+      <h2>光圈与进光孔径</h2>
+      <div class="seg" data-seg="apMode">
+        <button data-v="aperture" class="on">计算光圈值</button>
+        <button data-v="diameter">计算进光孔径</button>
+      </div>
+      <label class="row"><span>焦距 f</span><span class="inp"><input id="apF" type="number" step="any" inputmode="decimal" value="50"><i>mm</i></span></label>
+      <label class="row"><span>光圈值 F<em id="apTagA">自动</em></span><span class="inp"><input id="apA" type="number" step="any" inputmode="decimal" value="4"><i>F</i></span></label>
+      <label class="row"><span>进光孔径 D<em id="apTagD"></em></span><span class="inp"><input id="apD" type="number" step="any" inputmode="decimal" value="12.5"><i>mm</i></span></label>
+      <div class="note">按 F = f ÷ D 互换：光圈值越大进光孔径越小，景深越深、进光量越少。</div>
+    </div>
+
+    <div class="card">
+      <h2>景深计算</h2>
+      <label class="row"><span>焦距 f</span><span class="inp"><input id="dofF" type="number" step="any" inputmode="decimal" value="50"><i>mm</i></span></label>
+      <label class="row"><span>光圈值 F</span><span class="inp"><input id="dofA" type="number" step="any" inputmode="decimal" value="2.8"><i>F</i></span></label>
+      <label class="row"><span>对焦距离 L</span><span class="inp"><input id="dofL" type="number" step="any" inputmode="decimal" value="5000"><i>mm</i></span></label>
+      <label class="row"><span>容许弥散圆 δ</span><span class="inp"><input id="dofD" type="number" step="any" inputmode="decimal" value="0.0035"><i>mm</i></span></label>
+      <div class="divider"></div>
+      <div class="res"><span>前景深 ▲L1</span><b id="dofFront">—</b></div>
+      <div class="res"><span>后景深 ▲L2</span><b id="dofBack">—</b></div>
+      <div class="res key"><span>总景深 ▲L</span><b id="dofTotal">—</b></div>
+      <div class="note">▲L1 = FδL² ÷ (f² + FδL)，▲L2 = FδL² ÷ (f² − FδL)，总景深为两者之和。</div>
+    </div>
+
+    <div class="card">
+      <h2>接圈 / 物距变化量</h2>
+      <div class="seg" data-seg="ringMode">
+        <button data-v="ring" class="on">计算接圈值</button>
+        <button data-v="wd">计算物距</button>
+      </div>
+      <label class="row"><span>焦距 f</span><span class="inp"><input id="rgF" type="number" step="any" inputmode="decimal" value="50"><i>mm</i></span></label>
+      <label class="row"><span>接圈值 R<em id="rgTagR">自动</em></span><span class="inp"><input id="rgR" type="number" step="any" inputmode="decimal" value="16.67"><i>mm</i></span></label>
+      <label class="row"><span>物距 WD<em id="rgTagW"></em></span><span class="inp"><input id="rgWd" type="number" step="any" inputmode="decimal" value="200"><i>mm</i></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>接圈值 R</span><b id="rgRout">—</b></div>
+      <div class="res"><span>像距（f + R）</span><b id="rgV">—</b></div>
+      <div class="res"><span>加接圈后物距</span><b id="rgWdOut">—</b></div>
+      <div class="res"><span>放大倍率</span><b id="rgMag">—</b></div>
+      <div class="note">薄透镜公式 1/f = 1/L + 1/L'：接圈加长像距，物距随之缩短、放大倍率提升。</div>
+    </div>
+  </section>
+
+  <!-- ================= 光源 ================= -->
+  <section class="page" id="page-light">
+    <div class="card">
+      <h2>工业光源选型</h2>
+      <p class="hint">按「形状 → 覆盖视野 → 颜色 → 角度」四步确定打光方案。</p>
+
+      <div class="cap">1. 光源形状</div>
+      <div class="chips" data-light="shape">
+        <button class="chip on" data-v="ok">边缘清晰</button>
+        <button class="chip" data-v="ng">边缘发虚</button>
+      </div>
+
+      <div class="cap">2. 光源覆盖视野</div>
+      <div class="chips" data-light="cover">
+        <button class="chip on" data-v="ok">完整覆盖</button>
+        <button class="chip" data-v="ng">有暗角</button>
+      </div>
+
+      <div class="cap">3. 光源颜色</div>
+      <div class="chips" data-light="color">
+        <button class="chip on" data-v="orig">原图</button>
+        <button class="chip" data-v="red">红光</button>
+        <button class="chip" data-v="blue">蓝光</button>
+      </div>
+
+      <div class="cap">4. 光源角度</div>
+      <div class="chips" data-light="angle">
+        <button class="chip" data-v="0">0° 环光</button>
+        <button class="chip" data-v="low">低角度</button>
+        <button class="chip on" data-v="high">高角度</button>
+        <button class="chip" data-v="90">90° 侧光</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="res"><span>光源形状</span><b id="ltShape">—</b></div>
+      <div class="res"><span>覆盖视野</span><b id="ltCover">—</b></div>
+      <div class="res"><span>光源颜色</span><b id="ltColor">—</b></div>
+      <div class="res"><span>光源角度</span><b id="ltAngle">—</b></div>
+      <div class="note" id="ltAdvice"></div>
+    </div>
+
+    <div class="card">
+      <h2>基础知识 · 视场</h2>
+      <div class="chips" data-light="fov">
+        <button class="chip on" data-v="bright">明视场</button>
+        <button class="chip" data-v="dark">暗视场</button>
+        <button class="chip" data-v="back">背光</button>
+      </div>
+      <div class="diag" id="ltFovDiag"></div>
+    </div>
+
+    <div class="card">
+      <h2>基础知识 · 光源结构</h2>
+      <div class="chips" data-light="struct">
+        <button class="chip on" data-v="ring">环光</button>
+        <button class="chip" data-v="bar">条光</button>
+        <button class="chip" data-v="spot">点光</button>
+        <button class="chip" data-v="dome">碗光</button>
+        <button class="chip" data-v="back">背光</button>
+        <button class="chip" data-v="coax">同轴光</button>
+      </div>
+      <div class="diag" id="ltStructDiag"></div>
+    </div>
+
+    <div class="card">
+      <h2>色环与光的反射</h2>
+      <div class="ringcolor" aria-hidden="true"></div>
+      <ul class="kb">
+        <li><b>色环</b>：用与工件同色的光可提亮该颜色、抑制其缺陷；用互补色光可获得最强对比度。</li>
+        <li><b>镜面反射</b>：高角度环光/同轴光下，光滑表面呈大片高亮，适合检测划痕、印字。</li>
+        <li><b>漫反射</b>：粗糙表面各向散射，需低角度或漫射（碗光）照明保证均匀性。</li>
+        <li><b>定向反射</b>：光按入射角对称出射，角度偏差即变暗，用于判断平面度与倾角。</li>
+        <li><b>偏振</b>：加装偏振片可压掉金属/薄膜的表面反光，露出内部缺陷。</li>
+        <li><b>打光目标</b>：对比度明显、均匀性好、一致性好——三者不满足时优先调整角度与结构。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 飞拍 ================= -->
+  <section class="page" id="page-fly">
+    <div class="card">
+      <h2>视觉飞拍计算</h2>
+      <p class="hint">运动拍照时，用允许拖影像素换取曝光时间或运动速度。</p>
+      <label class="row"><span>相机像素宽</span><span class="inp"><input id="flPixW" type="number" step="any" inputmode="decimal" value="2448"><i>px</i></span></label>
+      <label class="row"><span>相机像素高</span><span class="inp"><input id="flPixH" type="number" step="any" inputmode="decimal" value="2048"><i>px</i></span></label>
+      <label class="row"><span>视野宽</span><span class="inp"><input id="flFovW" type="number" step="any" inputmode="decimal" value="300"><i>mm</i></span></label>
+      <label class="row"><span>视野高</span><span class="inp"><input id="flFovH" type="number" step="any" inputmode="decimal" value="250"><i>mm</i></span></label>
+      <label class="row"><span>拖影不超过</span><span class="inp"><input id="flDrag" type="number" step="any" inputmode="decimal" value="0.5"><i>px</i></span></label>
+      <label class="row"><span>运动方向</span><span class="inp"><select id="flDir"><option value="w">宽度方向</option><option value="h">高度方向</option></select></span></label>
+      <div class="divider"></div>
+      <div class="res"><span>该方向精度</span><b id="flPrec">—</b></div>
+      <div class="res"><span>允许拖影长度</span><b id="flBlur">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>情况 1 · 限速求最大曝光</h2>
+      <p class="hint">精度不足时优先压缩曝光时间，速度保持不变。</p>
+      <label class="row"><span>运动速度</span><span class="inp"><input id="flSpeed" type="number" step="any" inputmode="decimal" value="100"><i>mm/s</i></span></label>
+      <div class="res key"><span>最大曝光</span><b id="flMaxExp">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>情况 2 · 定曝光求最大速度</h2>
+      <p class="hint">曝光受光源限制时改为降速，速度不降为 0。</p>
+      <label class="row"><span>当前曝光</span><span class="inp"><input id="flExp" type="number" step="any" inputmode="decimal" value="2000"><i>us</i></span></label>
+      <div class="res key"><span>最大速度</span><b id="flMaxSpeed">—</b></div>
+    </div>
+  </section>
+
+  <!-- ================= 旋转中心 ================= -->
+  <section class="page" id="page-rot">
+    <div class="card">
+      <h2>三点计算旋转中心</h2>
+      <p class="hint">同一特征在三个角度下的坐标，外接圆圆心即旋转中心。</p>
+      <label class="row"><span>第 1 点 X / Y</span><span class="inp"><input id="r3x1" type="number" step="any" inputmode="decimal" value="1"><i>/</i><input id="r3y1" type="number" step="any" inputmode="decimal" value="0"></span></label>
+      <label class="row"><span>第 2 点 X / Y</span><span class="inp"><input id="r3x2" type="number" step="any" inputmode="decimal" value="0"><i>/</i><input id="r3y2" type="number" step="any" inputmode="decimal" value="1"></span></label>
+      <label class="row"><span>第 3 点 X / Y</span><span class="inp"><input id="r3x3" type="number" step="any" inputmode="decimal" value="-1"><i>/</i><input id="r3y3" type="number" step="any" inputmode="decimal" value="0"></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>旋转中心</span><b id="r3Center">—</b></div>
+      <div class="res"><span>旋转半径</span><b id="r3Radius">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>两点计算旋转中心</h2>
+      <p class="hint">已知旋转角（逆旋转为正），两点即可定圆心。</p>
+      <label class="row"><span>第 1 点 X / Y</span><span class="inp"><input id="r2x1" type="number" step="any" inputmode="decimal" value="1"><i>/</i><input id="r2y1" type="number" step="any" inputmode="decimal" value="0"></span></label>
+      <label class="row"><span>第 2 点 X / Y</span><span class="inp"><input id="r2x2" type="number" step="any" inputmode="decimal" value="0"><i>/</i><input id="r2y2" type="number" step="any" inputmode="decimal" value="1"></span></label>
+      <label class="row"><span>逆旋转角度</span><span class="inp"><input id="r2Ang" type="number" step="any" inputmode="decimal" value="90"><i>°</i></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>旋转中心</span><b id="r2Center">—</b></div>
+      <div class="res"><span>旋转半径</span><b id="r2Radius">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>计算绕中心旋转之后的点</h2>
+      <label class="row"><span>旋转中心 X / Y</span><span class="inp"><input id="rpCx" type="number" step="any" inputmode="decimal" value="0"><i>/</i><input id="rpCy" type="number" step="any" inputmode="decimal" value="0"></span></label>
+      <label class="row"><span>旋转前 X / Y</span><span class="inp"><input id="rpX" type="number" step="any" inputmode="decimal" value="1"><i>/</i><input id="rpY" type="number" step="any" inputmode="decimal" value="0"></span></label>
+      <label class="row"><span>旋转角度</span><span class="inp"><input id="rpAng" type="number" step="any" inputmode="decimal" value="90"><i>°</i></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>旋转后坐标</span><b id="rpOut">—</b></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <button class="on" data-page="camera">
+    <svg viewBox="0 0 20 20"><rect x="2.5" y="6" width="15" height="10" rx="2"/><circle cx="10" cy="11" r="3"/><path d="M7 6l1.4-2h3.2L13 6"/></svg>相机
+  </button>
+  <button data-page="lens">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.6"/><path d="M10 3.5v2M10 14.5v2"/></svg>镜头
+  </button>
+  <button data-page="light">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg>光源
+  </button>
+  <button data-page="fly">
+    <svg viewBox="0 0 20 20"><path d="M3 14.5h14"/><path d="M5.5 11.5 8 6.5l3 3 3.5-5"/><circle cx="14.5" cy="4.5" r="1.6"/></svg>飞拍
+  </button>
+  <button data-page="rot">
+    <svg viewBox="0 0 20 20"><path d="M10 4.2a7 7 0 1 1-6.2 3.8"/><path d="M4 3.6v4.2h4.2"/><circle cx="10" cy="11" r="1.6"/></svg>中心
+  </button>
+</nav>
+
+<div class="sheet" id="sheet">
+  <div class="body">
+    <h3>关于 MobileVisionLab</h3>
+    <p>本页把 Windows 版「机器视觉工具箱 V4.0」（MVHelper.exe）的视觉选型计算搬到手机浏览器：相机、镜头、光源选型，飞拍换算与旋转中心求解，输入即算、无需联网、无需授权。</p>
+    <p>计算公式来自对原程序的反编译核对，靶面尺寸库取自原程序内置的 ChipSize.xlsx（1/4″ ~ 1.2″）。接口推荐按「单帧数据量 + 通信距离」查表，超出常规范围时建议改用 10GigE / CoaXPress。</p>
+    <p>结果用于选型初筛，最终型号仍建议结合样品实测（对比度、景深、拖影）确认。</p>
+    <button class="ok" id="btnClose">知道了</button>
   </div>
 </div>
+
 <script>
 (function(){
-  "use strict";
-  var $ = function(id){ return document.getElementById(id); };
+  'use strict';
 
-  /* ---------- 工具栏 ---------- */
-  function btn(icon, title){
-    return '<button class="tb" title="' + title + '"><svg><use href="#' + icon + '"/></svg></button>';
-  }
-  function buildToolbar(el, items, tail){
-    var html = '';
-    items.forEach(function(it){
-      if(it === 'sep'){ html += '<span class="tb-sep"></span>'; return; }
-      html += btn(it.i, it.t);
-    });
-    if(tail) html += '<span class="spacer"></span>' + tail;
-    el.innerHTML = html;
-  }
-  buildToolbar($('tb1'), [
-    {i:'i-doc',t:'新建作业'},{i:'i-open',t:'打开作业'},{i:'i-save',t:'保存作业'},{i:'i-print',t:'打印'},'sep',
-    {i:'i-cut',t:'剪切'},{i:'i-copy',t:'复制'},{i:'i-paste',t:'粘贴'},'sep',
-    {i:'i-undo',t:'撤销'},{i:'i-redo',t:'重做'}
-  ], '<span class="tb-right"><svg style="width:13px;height:13px;stroke:#6a9a6a;fill:none;stroke-width:1.5;stroke-linecap:round"><use href="#i-link"/></svg><span class="tb-label">联机</span></span>');
-  buildToolbar($('tb2'), [
-    {i:'i-align-l',t:'左对齐'},{i:'i-align-c',t:'居中'},{i:'i-align-r',t:'右对齐'},'sep',
-    {i:'i-merge',t:'合并单元格'},{i:'i-wrap',t:'自动换行'},'sep',
-    {i:'i-border',t:'边框'},{i:'i-fill',t:'填充'},{i:'i-color',t:'字体颜色'},'sep',
-    {i:'i-sort',t:'排序'},{i:'i-chart',t:'图表'},{i:'i-help',t:'帮助'}
-  ], '<span class="tb-right"><span class="zoom"><select id="zoomSel"><option>50</option><option>75</option><option selected>100</option><option>150</option><option>200</option></select><span>%</span></span></span>');
-
-  /* ---------- 工作表 ---------- */
-  var COLS = 12, ROWS = 40;
-  var cells = { A0: 'Image' };
-  var selCol = 0, selRow = 0;
-
-  function colName(i){ return String.fromCharCode(65 + i); }
-
-  function buildSheet(){
-    var table = $('sheet');
-    var head = '<thead><tr><th class="corner"></th>';
-    for(var c=0;c<COLS;c++) head += '<th data-col="'+c+'">' + colName(c) + '</th>';
-    head += '</tr></thead><tbody>';
-    var body = '';
-    for(var r=0;r<ROWS;r++){
-      body += '<tr><th data-row="'+r+'">' + r + '</th>';
-      for(var c=0;c<COLS;c++){
-        var key = colName(c) + r;
-        var content = cells[key] || '';
-        if(key === 'A0') content = '<span class="cell-img"><svg><use href="#i-image"/></svg>Image</span>';
-        body += '<td data-col="'+c+'" data-row="'+r+'">' + content + '</td>';
-      }
-      body += '</tr>';
-    }
-    table.innerHTML = head + body + '</tbody>';
-    paintSelection();
-  }
-
-  function paintSelection(){
-    var table = $('sheet');
-    table.querySelectorAll('.cur,.col-sel,.row-sel').forEach(function(el){
-      el.classList.remove('cur','col-sel','row-sel');
-    });
-    var td = table.querySelector('td[data-col="'+selCol+'"][data-row="'+selRow+'"]');
-    if(td) td.classList.add('cur');
-    var th = table.querySelector('thead th[data-col="'+selCol+'"]');
-    if(th) th.classList.add('col-sel');
-    var rh = table.querySelector('tbody th[data-row="'+selRow+'"]');
-    if(rh) rh.classList.add('row-sel');
-    var name = colName(selCol) + selRow;
-    $('nameBox').textContent = name;
-    $('fxInput').value = (name === 'A0') ? '=AcquireImage()' : (cells[name] || '');
-  }
-
-  $('sheet').addEventListener('click', function(e){
-    var td = e.target.closest('td');
-    if(!td) return;
-    selCol = +td.dataset.col;
-    selRow = +td.dataset.row;
-    paintSelection();
-  });
-
-  /* ---------- 函数树 ---------- */
-  var FUNCS = [
-    {label:'Advanced AI', short:'AI', children:['TrainModel','DeployModel','Classify']},
-    {label:'视觉工具', short:'视', children:['AcquireImage','Calibrate','FindPattern','Measure','Inspect']},
-    {label:'几何', short:'几', children:['Angle','Distance','Intersect','Midpoint']},
-    {label:'图形', short:'图', children:['Circle','Line','Rectangle','Region']},
-    {label:'数学', short:'数', children:['Abs','Ceil','Floor','Round']},
-    {label:'查找', short:'查', open:true, children:['Choose','Column','CountError','ErrFree','If','MaxI','MinI','NthMaxI','NthMinI','Row','Switch']},
-    {label:'逻辑', short:'逻', children:['And','Not','Or','Xor']},
-    {label:'三角学', short:'三', children:['Acos','Asin','Atan','Cos','Sin','Tan']},
-    {label:'数学', short:'数', children:['Add','Divide','Multiply','Subtract']},
-    {label:'统计', short:'统', children:['Average','Max','Mean','Min','StdDev']},
-    {label:'Robotics String Functions', short:'RS', children:['Concat','Length','Substring']},
-    {label:'文本', short:'文', children:['Find','Left','Len','Mid','Right','Trim']},
-    {label:'坐标变换', short:'坐', children:['Transform2D','Transform3D']},
-    {label:'输入/输出', short:'IO', children:['ReadIO','WriteIO']}
+  /* ---------- 靶面尺寸库（迁移自 ChipSize.xlsx） ---------- */
+  var CHIPS = [
+    ['1/4"',   3.2,   2.4],
+    ['1/3"',   4.8,   3.6],
+    ['1/2.5"', 5.76,  4.29],
+    ['1/2.3"', 6.16,  4.62],
+    ['1/2"',   6.4,   4.8],
+    ['1/1.8"', 7.18,  5.32],
+    ['2/3"',   8.8,   6.6],
+    ['1"',     12.8,  9.6],
+    ['1.2"',   14.08, 10.56]
   ];
-  var DESC = {
-    Choose:'返回可变长度列表中的被检索参数的值。',
-    Column:'返回引用的列号。',
-    CountError:'统计区域中错误值的数量。',
-    ErrFree:'当所有参数均无错误时返回 1，否则返回 0。',
-    If:'按条件返回两个值之一。',
-    MaxI:'返回索引列表中的最大值。',
-    MinI:'返回索引列表中的最小值。',
-    NthMaxI:'返回列表中第 n 大的值。',
-    NthMinI:'返回列表中第 n 小的值。',
-    Row:'返回引用的行号。',
-    Switch:'按匹配值返回对应结果。'
+  var MB = 1048576;
+
+  /* ---------- 小工具 ---------- */
+  function $(id){ return document.getElementById(id); }
+  function val(id){
+    var el = $(id); if(!el) return NaN;
+    var x = parseFloat(el.value);
+    return isFinite(x) ? x : NaN;
+  }
+  function put(id, text){ var el = $(id); if(el) el.textContent = text; }
+  function setVal(id, v){
+    var el = $(id);
+    if(el && isFinite(v)) el.value = (Math.round(v * 1000) / 1000);
+  }
+  function f(x, d){
+    if(!isFinite(x)) return '—';
+    d = (d === undefined) ? 2 : d;
+    if(Math.abs(x) < 1e-12) x = 0;
+    if(Math.abs(x) >= 1000) return Math.round(x).toLocaleString('zh-CN');
+    var s = x.toFixed(d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    return s;
+  }
+  function big(x){ return isFinite(x) ? Math.round(x).toLocaleString('zh-CN') : '—'; }
+  function chipOf(id){
+    var el = $(id); if(!el) return null;
+    var c = CHIPS[parseInt(el.value, 10)];
+    if(!c) c = CHIPS[CHIPS.length - 1];
+    return { name: c[0], w: c[1], h: c[2] };
+  }
+  function fillChips(id){
+    var sel = $(id);
+    sel.innerHTML = CHIPS.map(function(c, i){
+      return '<option value="' + i + '">' + c[0] + '（' + c[1] + '×' + c[2] + '）</option>';
+    }).join('');
+    sel.value = '5';
+  }
+
+  /* ---------- 接口推荐（对齐原程序 P4HKjDrot 阈值） ---------- */
+  function recommendInterface(mb, dist){
+    if(!isFinite(mb) || !isFinite(dist) || mb <= 0 || dist <= 0) return '—';
+    if(mb > 680 || dist > 100) return '10GigE / CoaXPress';
+    if(dist <= 5) return mb <= 400 ? 'USB3.0' : 'Camera Link';
+    if(dist <= 10) return mb <= 60 ? 'IEEE 1394b' : 'Camera Link';
+    if(mb <= 100) return 'GigE';
+    return '10GigE / CoaXPress';
+  }
+
+  /* ---------- 相机 ---------- */
+  function calcArea(){
+    var fovW = val('acFovW'), fovH = val('acFovH'), acc = val('acAcc');
+    var fps = val('acFps'), dist = val('acDist');
+    var color = $('acColor').value === '1';
+    var motion = $('acMotion').value === '1';
+
+    var nw = fovW / acc, nh = fovH / acc, n = nw * nh;
+    var mb = (color ? n * 3 : n) / MB;
+    var sugFps = fps * 1.1;
+
+    put('acNw', big(nw) + ' px');
+    put('acNh', big(nh) + ' px');
+    put('acN', big(n) + ' px');
+    put('acMp', f(n / 1e4, 0) + ' 万 / ' + f(n / 1e6, 2) + ' MP');
+    put('acMb', f(mb, 2) + ' MB');
+    put('acBw', f(mb * sugFps, 1) + ' MB/s');
+    put('acSugFps', f(sugFps, 0) + ' fps');
+    put('acIf', recommendInterface(mb, dist));
+    put('acExp', motion ? '全局曝光（Global）' : '卷帘曝光（Rolling）');
+    put('acColorOut', color ? '彩色' : '黑白');
+
+    // 实际选型：实际精度沿用本卡片的视野宽
+    var pw = val('acPixW'), ph = val('acPixH'), chip = chipOf('acChip');
+    put('acChipWh', chip.w + ' × ' + chip.h + ' mm');
+    var pixelSize = chip.w / pw * 1000;
+    put('acPixelSize', f(pixelSize, 2) + ' μm');
+    put('acLp', f(1 / (2 * (chip.w / pw)), 1) + ' lp/mm');
+    put('acRealAcc', f(fovW / pw, 4) + ' mm/px');
+    put('acRealPix', big(pw * ph) + ' px（' + f(pw * ph / 1e4, 0) + ' 万）');
+  }
+
+  function calcLine(){
+    var width = val('lcWidth'), acc = val('lcAcc'), speed = val('lcSpeed'), dist = val('lcDist');
+    var color = $('lcColor').value === '1';
+
+    var px = width / acc;
+    var khz = speed / acc / 1000;
+    var mbps = (color ? px * 3 : px) * khz * 1000 / MB;
+
+    put('lcPix', big(px) + ' px（' + f(px / 1000, 1) + ' K）');
+    put('lcKhz', f(khz, 2) + ' KHz');
+    put('lcKhzSug', f(khz * 1.1, 2) + ' KHz');
+    put('lcBw', f(mbps, 1) + ' MB/s');
+    put('lcIf', recommendInterface(mbps, dist));
+    put('lcColorOut', color ? '彩色' : '黑白');
+  }
+
+  /* ---------- 镜头 ---------- */
+  function calcLens(){
+    var chip = chipOf('lnChip');
+    var pw = val('lnPixW'), ph = val('lnPixH');
+    put('lnChipWh', chip.w + ' × ' + chip.h + ' mm');
+    put('lnPixelSize', f(chip.w / pw * 1000, 2) + ' μm');
+    put('lnPixels', big(pw * ph) + ' px（' + f(pw * ph / 1e4, 0) + ' 万）');
+
+    var mode = segValue('lnMode');
+    var wd = val('lnWd'), fovW = val('lnFovW'), fovH = val('lnFovH'), fl = val('lnF');
+
+    if(mode === 'focal'){
+      fl = wd * chip.h / fovH;
+      setVal('lnF', fl);
+      put('lnTag', '自动');
+    }else if(mode === 'fov'){
+      fovH = wd * chip.h / fl;
+      fovW = chip.w / chip.h * fovH;
+      setVal('lnFovH', fovH); setVal('lnFovW', fovW);
+      put('lnTag', '');
+    }else{
+      wd = fl * fovH / chip.h;
+      fovW = chip.w / chip.h * fovH;
+      setVal('lnWd', wd); setVal('lnFovW', fovW);
+      put('lnTag', '');
+    }
+
+    put('lnFout', f(fl, 2) + ' mm');
+    put('lnFovOut', f(fovW, 1) + ' × ' + f(fovH, 1) + ' mm');
+    put('lnWdOut', f(wd, 1) + ' mm');
+    put('lnAngle', f(2 * Math.atan(chip.w / 2 / fl) * 180 / Math.PI, 1) + '° / '
+                 + f(2 * Math.atan(chip.h / 2 / fl) * 180 / Math.PI, 1) + '°');
+    put('lnBeta', f(chip.h / fovH, 3) + '×');
+    var acc = fovH / ph;
+    put('lnAcc', f(acc, 4) + ' mm/px');
+    put('lnLp', f(1 / (2 * acc), 1) + ' lp/mm');
+  }
+
+  function calcAperture(){
+    var fl = val('apF'), mode = segValue('apMode');
+    if(mode === 'aperture'){
+      var d = val('apD');
+      setVal('apA', fl / d);
+      put('apTagA', '自动'); put('apTagD', '');
+    }else{
+      var a = val('apA');
+      setVal('apD', fl / a);
+      put('apTagA', ''); put('apTagD', '自动');
+    }
+  }
+
+  function calcDof(){
+    var fl = val('dofF'), F = val('dofA'), L = val('dofL'), dl = val('dofD');
+    var k = F * dl * L * L, den = fl * fl;
+    var front = k / (den + F * dl * L);
+    var back = k / (den - F * dl * L);
+    put('dofFront', f(front, 2) + ' mm');
+    put('dofBack', f(back, 2) + ' mm');
+    put('dofTotal', f(front + back, 2) + ' mm');
+  }
+
+  function calcRing(){
+    var fl = val('rgF'), mode = segValue('ringMode');
+    var r, wd;
+    if(mode === 'ring'){
+      wd = val('rgWd');
+      var v = 1 / (1 / fl - 1 / wd);   // 像距
+      r = v - fl;
+      setVal('rgR', r);
+      put('rgTagR', '自动'); put('rgTagW', '');
+    }else{
+      r = val('rgR');
+      var v2 = fl + r;                 // 像距
+      wd = 1 / (1 / fl - 1 / v2);      // 物距
+      setVal('rgWd', wd);
+      put('rgTagR', ''); put('rgTagW', '自动');
+    }
+    put('rgRout', f(r, 2) + ' mm');
+    put('rgV', f(fl + r, 2) + ' mm');
+    put('rgWdOut', f(wd, 1) + ' mm');
+    put('rgMag', f(r / fl, 3) + '×');
+  }
+
+  /* ---------- 飞拍 ---------- */
+  function calcFly(){
+    var pw = val('flPixW'), ph = val('flPixH');
+    var fovW = val('flFovW'), fovH = val('flFovH'), drag = val('flDrag');
+    var dirW = $('flDir').value === 'w';
+    var prec = dirW ? fovW / pw : fovH / ph;
+    put('flPrec', f(prec, 4) + ' mm/px');
+    put('flBlur', f(prec * drag, 4) + ' mm');
+
+    put('flMaxExp', f(prec * drag / val('flSpeed') * 1e6, 0) + ' us');
+    put('flMaxSpeed', f(prec * drag / val('flExp') * 1e6, 1) + ' mm/s');
+  }
+
+  /* ---------- 旋转中心 ---------- */
+  function calcRot3(){
+    var x1 = val('r3x1'), y1 = val('r3y1'), x2 = val('r3x2'), y2 = val('r3y2'), x3 = val('r3x3'), y3 = val('r3y3');
+    var a = 2 * (x1 - x2), b = 2 * (y1 - y2), c = 2 * (x1 - x3), d = 2 * (y1 - y3);
+    var e = x1 * x1 - x2 * x2 + y1 * y1 - y2 * y2;
+    var g = x1 * x1 - x3 * x3 + y1 * y1 - y3 * y3;
+    var det = a * d - b * c;
+    if(!isFinite(det) || Math.abs(det) < 1e-9){
+      put('r3Center', '三点共线'); put('r3Radius', '—'); return;
+    }
+    var cx = (e * d - b * g) / det;
+    var cy = (a * g - e * c) / det;
+    var r = Math.sqrt((cx - x1) * (cx - x1) + (cy - y1) * (cy - y1));
+    put('r3Center', f(cx, 3) + ', ' + f(cy, 3));
+    put('r3Radius', f(r, 3));
+  }
+
+  function calcRot2(){
+    var x1 = val('r2x1'), y1 = val('r2y1'), x2 = val('r2x2'), y2 = val('r2y2'), ang = val('r2Ang');
+    var dx = x2 - x1, dy = y2 - y1;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var theta = ang * Math.PI / 180;
+    var sinHalf = Math.sin(theta / 2);
+    if(!isFinite(d) || d < 1e-9 || Math.abs(sinHalf) < 1e-9){
+      put('r2Center', '参数无效'); put('r2Radius', '—'); return;
+    }
+    // 弦长 d 与旋转角 θ：半径 R = (d/2) ÷ sin(θ/2)，圆心在弦的中垂线上
+    var r = (d / 2) / Math.abs(sinHalf);
+    var h = r * Math.cos(theta / 2) * (theta >= 0 ? 1 : -1);
+    var cx = (x1 + x2) / 2 - h * dy / d;
+    var cy = (y1 + y2) / 2 + h * dx / d;
+    put('r2Center', f(cx, 3) + ', ' + f(cy, 3));
+    put('r2Radius', f(r, 3));
+  }
+
+  function calcRotPoint(){
+    var cx = val('rpCx'), cy = val('rpCy'), x = val('rpX'), y = val('rpY'), ang = val('rpAng');
+    var t = ang * Math.PI / 180;
+    var nx = (x - cx) * Math.cos(t) - (y - cy) * Math.sin(t) + cx;
+    var ny = (y - cy) * Math.cos(t) + (x - cx) * Math.sin(t) + cy;
+    put('rpOut', f(nx, 3) + ', ' + f(ny, 3));
+  }
+
+  /* ---------- 光源 ---------- */
+  var DIAG_FOV = {
+    bright: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="8" width="48" height="24" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="30" r="6" fill="#8b7b63"/>'
+        + '<path d="M96 32 78 62M124 32l18 30" stroke="#b07d2b" stroke-width="2"/>'
+        + '<rect x="54" y="56" width="18" height="9" rx="2" fill="#c99643"/>'
+        + '<rect x="148" y="56" width="18" height="9" rx="2" fill="#c99643"/>'
+        + '<path d="M60 66 78 84M160 66l-18 18M84 62l8 20M136 62l-8 20" stroke="#c99643" stroke-width="1.6" stroke-dasharray="3 3"/>'
+        + '<rect x="60" y="88" width="100" height="26" rx="4" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<path d="M96 92v14M110 92v14M124 92v14" stroke="#8b7b63" stroke-width="1.2"/>'
+        + '<text x="110" y="126" font-size="9" fill="#8b7b63" text-anchor="middle">高角度照明 · 表面缺陷与字符</text>'
+        + '</svg>',
+      desc: '明视场：光源与镜头同侧、高角度斜射，工件表面反射进入镜头，目标呈亮底深色特征，适合字符、划痕、外观检测。'
+    },
+    dark: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="8" width="48" height="24" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="30" r="6" fill="#8b7b63"/>'
+        + '<rect x="40" y="80" width="20" height="9" rx="2" fill="#c99643"/>'
+        + '<rect x="160" y="80" width="20" height="9" rx="2" fill="#c99643"/>'
+        + '<path d="M60 84h22M160 84h-22M84 84h52" stroke="#c99643" stroke-width="1.6" stroke-dasharray="3 3"/>'
+        + '<rect x="60" y="88" width="100" height="26" rx="4" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<path d="M78 88l6-6M104 88l3-6M132 88l-3-6" stroke="#b85c52" stroke-width="1.6"/>'
+        + '<text x="110" y="126" font-size="9" fill="#8b7b63" text-anchor="middle">低角度掠射 · 划痕与凹凸</text>'
+        + '</svg>',
+      desc: '暗视场：光源贴近工件低角度掠射，平整表面几乎不反光呈暗底，只有划痕、毛刺、凸起把光散射进镜头而发亮。'
+    },
+    back: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="6" width="48" height="24" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="28" r="6" fill="#8b7b63"/>'
+        + '<rect x="76" y="52" width="68" height="10" rx="3" fill="#7f6f57"/>'
+        + '<rect x="52" y="96" width="116" height="14" rx="3" fill="#f3e2b8" stroke="#c99643"/>'
+        + '<path d="M94 94V64M110 94V64M126 94V64" stroke="#c99643" stroke-width="1.6" stroke-dasharray="3 3"/>'
+        + '<text x="110" y="124" font-size="9" fill="#8b7b63" text-anchor="middle">背光 · 轮廓与尺寸测量</text>'
+        + '</svg>',
+      desc: '背光：光源置于工件背面，镜头只接收到透射光，工件成为纯黑剪影，边缘对比度最高，适合外形尺寸与有无检测。'
+    }
   };
-  var selectedFn = 'Choose';
-  var filterInput = $('filterInput');
 
-  function signature(name){
-    if(name === 'Choose') return 'Choose(Index, Val0, [Val1, ...])';
-    return name + '(…)';
+  var DIAG_STRUCT = {
+    ring: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="6" width="48" height="22" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="26" r="5" fill="#8b7b63"/>'
+        + '<ellipse cx="110" cy="66" rx="58" ry="16" fill="none" stroke="#c99643" stroke-width="7"/>'
+        + '<path d="M110 82v18" stroke="#c99643" stroke-width="1.6" stroke-dasharray="3 3"/>'
+        + '<rect x="72" y="100" width="76" height="18" rx="4" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<text x="110" y="128" font-size="9" fill="#8b7b63" text-anchor="middle">环光 · 通用均匀照明</text>'
+        + '</svg>',
+      desc: '环光：环绕镜头一周，安装方便、均匀性尚可，是外观检测的默认选择；角度可选 0°/低角度/高角度。'
+    },
+    bar: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="6" width="48" height="22" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="26" r="5" fill="#8b7b63"/>'
+        + '<rect x="34" y="40" width="14" height="52" rx="3" fill="#c99643"/>'
+        + '<path d="M52 46l26 24M52 66l26 10M52 86l26-4" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<rect x="86" y="92" width="52" height="20" rx="3" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<text x="110" y="126" font-size="9" fill="#8b7b63" text-anchor="middle">条光 · 侧向掠射/长条工件</text>'
+        + '</svg>',
+      desc: '条光：长条光源单向照射，亮度高、指向性强，常用于划痕、边缘增强或配合线阵相机的长条视野。'
+    },
+    spot: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="6" width="48" height="22" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="26" r="5" fill="#8b7b63"/>'
+        + '<circle cx="52" cy="42" r="10" fill="#c99643"/>'
+        + '<path d="M60 50 88 84M62 54 92 82M58 46 86 80" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<rect x="80" y="88" width="60" height="20" rx="3" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<text x="110" y="126" font-size="9" fill="#8b7b63" text-anchor="middle">点光 · 小视野/局部高亮</text>'
+        + '</svg>',
+      desc: '点光（同轴/聚光筒）：光束集中，适合小视野、远距离或需局部强照明的场合。'
+    },
+    dome: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="4" width="48" height="20" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="22" r="4" fill="#8b7b63"/>'
+        + '<path d="M52 92a58 46 0 0 1 116 0" fill="rgba(201,150,67,.14)" stroke="#c99643" stroke-width="4"/>'
+        + '<path d="M66 66l16 18M154 66l-16 18M110 52v26" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<rect x="76" y="96" width="68" height="16" rx="3" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<text x="110" y="128" font-size="9" fill="#8b7b63" text-anchor="middle">碗光 · 弧面/高反光工件</text>'
+        + '</svg>',
+      desc: '碗光（半球漫射）：光线经内壁多次漫反射后从各方向均匀照射，消除高反光与阴影，适合弧面、金属件。'
+    },
+    back: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="6" width="48" height="22" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="26" r="5" fill="#8b7b63"/>'
+        + '<rect x="80" y="50" width="60" height="12" rx="3" fill="#7f6f57"/>'
+        + '<rect x="52" y="94" width="116" height="14" rx="3" fill="#f3e2b8" stroke="#c99643"/>'
+        + '<path d="M96 92V64M124 92V64" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<text x="110" y="124" font-size="9" fill="#8b7b63" text-anchor="middle">背光 · 剪影测量</text>'
+        + '</svg>',
+      desc: '背光：平行/漫射背光板置于工件下方，得到高对比剪影，用于外形尺寸、孔位、有无与轮廓缺陷检测。'
+    },
+    coax: {
+      svg: '<svg viewBox="0 0 220 130">'
+        + '<rect x="86" y="4" width="48" height="22" rx="5" fill="#e7dcc8" stroke="#b9a98e"/>'
+        + '<circle cx="110" cy="24" r="4" fill="#8b7b63"/>'
+        + '<rect x="26" y="40" width="16" height="12" rx="2" fill="#c99643"/>'
+        + '<path d="M44 46h46" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<path d="M96 46 128 78" stroke="#b9a98e" stroke-width="4"/>'
+        + '<path d="M110 56v34" stroke="#c99643" stroke-width="1.5" stroke-dasharray="3 3"/>'
+        + '<rect x="80" y="92" width="60" height="18" rx="3" fill="#efe7d8" stroke="#b9a98e"/>'
+        + '<text x="110" y="126" font-size="9" fill="#8b7b63" text-anchor="middle">同轴光 · 镜面/平面检测</text>'
+        + '</svg>',
+      desc: '同轴光：光线经半透半反镜与镜头同轴射向工件，镜面反射原路返回，适合平面、镜面、BGA/玻璃等。'
+    }
+  };
+
+  var lightLabels = {
+    shape: { ok: '边缘清晰', ng: '边缘发虚' },
+    cover: { ok: '完整覆盖', ng: '有暗角' },
+    color: { orig: '原图（白光）', red: '红光', blue: '蓝光' },
+    angle: { '0': '0° 环光（垂直）', low: '低角度照明', high: '高角度照明', '90': '90° 侧光' }
+  };
+
+  var light = { shape: 'ok', cover: 'ok', color: 'orig', angle: 'high', fov: 'bright', struct: 'ring' };
+
+  function paintLight(){
+    put('ltShape', lightLabels.shape[light.shape]);
+    put('ltCover', lightLabels.cover[light.cover]);
+    put('ltColor', lightLabels.color[light.color]);
+    put('ltAngle', lightLabels.angle[light.angle]);
+
+    var tips = [];
+    tips.push(light.shape === 'ok'
+      ? '形状：边缘过渡清晰，可继续用当前结构验证。'
+      : '形状：边缘发虚说明角度不对，降低角度或改用条光/低角度环光，让缺陷产生定向散射。');
+    tips.push(light.cover === 'ok'
+      ? '覆盖：光源已覆盖整个视野，仍建议留出约 20% 余量。'
+      : '覆盖：存在暗角，需增大光源尺寸或提高安装高度，避免边缘照度不足。');
+    tips.push(light.color === 'orig'
+      ? '颜色：白光通用性好，可先做基准图像再换单色光比较对比度。'
+      : (light.color === 'red'
+        ? '颜色：红色单色光对红/暖色工件提亮明显，可配合红色滤光片压环境光。'
+        : '颜色：蓝色单色光分辨率更高（波长更短），常用于金属表面细微划痕。'));
+    tips.push(light.angle === '0'
+      ? '角度：0° 垂直环光适合平面字符与色差检测，会放大表面反光。'
+      : light.angle === 'low'
+        ? '角度：低角度掠射可凸显划痕、毛刺与凹凸。'
+        : light.angle === 'high'
+          ? '角度：高角度斜射兼顾均匀性与边缘，是外观检测的常用起点。'
+          : '角度：90° 侧光近似掠射，用于边缘增强与轮廓提取。');
+    $('ltAdvice').textContent = tips.join('');
   }
-  function showDesc(name){
-    $('treeDesc').innerHTML = '<b>' + signature(name) + '</b>' + (DESC[name] || '返回计算结果。');
+
+  function paintDiagrams(){
+    var d = DIAG_FOV[light.fov];
+    $('ltFovDiag').innerHTML = d.svg + '<p>' + d.desc + '</p>';
+    var s = DIAG_STRUCT[light.struct];
+    $('ltStructDiag').innerHTML = s.svg + '<p>' + s.desc + '</p>';
   }
 
-  function leaf(name){
-    var row = document.createElement('div');
-    row.className = 'tree-item' + (name === selectedFn ? ' sel' : '');
-    row.innerHTML = '<span class="caret"></span><span class="ficon fn">ƒ</span><span>' + name + '</span>';
-    row.addEventListener('click', function(){
-      selectedFn = name;
-      showDesc(name);
-      renderTree();
-    });
-    return row;
+  /* ---------- 分段控件 ---------- */
+  function segValue(key){
+    var g = document.querySelector('[data-seg="' + key + '"]');
+    return g ? g.dataset.value : '';
   }
-
-  function renderTree(){
-    var tree = $('tree');
-    tree.innerHTML = '';
-    var q = filterInput.value.trim().toLowerCase();
-
-    if(q){
-      var hits = [];
-      FUNCS.forEach(function(cat){
-        cat.children.forEach(function(fn){
-          if(fn.toLowerCase().indexOf(q) >= 0) hits.push({cat:cat.label, fn:fn});
+  function initSegs(){
+    document.querySelectorAll('[data-seg]').forEach(function(g){
+      var on = g.querySelector('button.on') || g.querySelector('button');
+      g.dataset.value = on.dataset.v;
+      g.querySelectorAll('button').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          g.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === btn); });
+          g.dataset.value = btn.dataset.v;
+          if(g.dataset.seg === 'acType'){
+            $('acArea').hidden = btn.dataset.v !== 'area';
+            $('acLine').hidden = btn.dataset.v !== 'line';
+            calcAll();
+          }else if(g.dataset.seg === 'lnMode'){
+            calcLens();
+          }else if(g.dataset.seg === 'apMode'){
+            calcAperture();
+          }else if(g.dataset.seg === 'ringMode'){
+            calcRing();
+          }
         });
       });
-      if(!hits.length){
-        tree.innerHTML = '<div style="padding:8px 4px;color:var(--muted)">无匹配函数</div>';
-        return;
-      }
-      hits.forEach(function(h){
-        var row = leaf(h.fn);
-        row.title = h.cat;
-        tree.appendChild(row);
-      });
-      return;
-    }
-
-    FUNCS.forEach(function(cat){
-      var row = document.createElement('div');
-      row.className = 'tree-item';
-      row.innerHTML = '<span class="caret">' + (cat.open ? '▾' : '▸') + '</span><span class="ficon">' + cat.short + '</span><span>' + cat.label + '</span>';
-      row.addEventListener('click', function(){
-        cat.open = !cat.open;
-        renderTree();
-      });
-      tree.appendChild(row);
-      if(cat.open){
-        var box = document.createElement('div');
-        box.className = 'tree-children';
-        cat.children.forEach(function(fn){ box.appendChild(leaf(fn)); });
-        tree.appendChild(box);
-      }
     });
   }
 
-  filterInput.addEventListener('input', renderTree);
-  showDesc('Choose');
-  renderTree();
-
-  /* ---------- 右侧面板切换 ---------- */
-  var paneMap = { fn:'sideMain', acquire:'paneAcquire', easy:'paneEasy', job:'paneJob' };
-  document.querySelectorAll('.side-tab').forEach(function(tab){
-    tab.addEventListener('click', function(){
-      document.querySelectorAll('.side-tab').forEach(function(t){ t.classList.remove('on'); });
-      tab.classList.add('on');
-      Object.keys(paneMap).forEach(function(k){
-        var el = $(paneMap[k]);
-        el.style.display = (k === tab.dataset.pane) ? (k === 'fn' ? 'flex' : 'flex') : 'none';
-        if(k !== tab.dataset.pane) el.hidden = true; else el.hidden = false;
+  /* ---------- 光源 chip 组 ---------- */
+  function initLight(){
+    document.querySelectorAll('[data-light]').forEach(function(g){
+      var key = g.dataset.light;
+      g.querySelectorAll('.chip').forEach(function(c){
+        c.addEventListener('click', function(){
+          g.querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on', x === c); });
+          light[key] = c.dataset.v;
+          if(key === 'fov' || key === 'struct') paintDiagrams();
+          paintLight();
+        });
       });
     });
-  });
-
-  /* ---------- 底部面板 ---------- */
-  document.querySelectorAll('.dock-tab').forEach(function(tab){
-    tab.addEventListener('click', function(){
-      document.querySelectorAll('.dock-tab').forEach(function(t){ t.classList.remove('on'); });
-      tab.classList.add('on');
-      var charts = tab.dataset.dock === 'charts';
-      $('dockRecord').style.display = charts ? 'none' : 'flex';
-      $('dockCharts').style.display = charts ? 'flex' : 'none';
-    });
-  });
-  $('dockClose').addEventListener('click', function(){ $('dock').classList.add('hidden'); });
-  $('recDot').addEventListener('click', function(){ this.classList.toggle('on'); });
-
-  /* ---------- 菜单 ---------- */
-  function closeMenus(){
-    document.querySelectorAll('.menu').forEach(function(m){ m.classList.remove('open'); });
   }
-  document.querySelectorAll('.menu').forEach(function(menu){
-    menu.addEventListener('click', function(e){
-      var item = e.target.closest('.dd-item');
-      if(item){
-        if(item.id === 'miDock') $('dock').classList.toggle('hidden');
-        if(item.id === 'miSide'){
-          var side = document.querySelector('.side');
-          side.style.display = side.style.display === 'none' ? 'flex' : 'none';
-        }
-        closeMenus();
-        return;
-      }
-      var wasOpen = menu.classList.contains('open');
-      closeMenus();
-      if(!wasOpen) menu.classList.add('open');
-      e.stopPropagation();
-    });
-  });
-  document.addEventListener('click', function(e){
-    if(!e.target.closest('.menu')) closeMenus();
-  });
 
-  buildSheet();
+  /* ---------- 页签 ---------- */
+  function initTabs(){
+    document.querySelectorAll('.tabs button').forEach(function(b){
+      b.addEventListener('click', function(){
+        var p = b.dataset.page;
+        document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
+        document.querySelectorAll('.page').forEach(function(s){ s.classList.toggle('on', s.id === 'page-' + p); });
+        window.scrollTo(0, 0);
+      });
+    });
+  }
+
+  /* ---------- 统一重算 ---------- */
+  function calcAll(){
+    calcArea(); calcLine(); calcLens(); calcAperture(); calcDof(); calcRing(); calcFly();
+    calcRot3(); calcRot2(); calcRotPoint();
+  }
+
+  function initInputs(){
+    document.querySelectorAll('input, select').forEach(function(el){
+      el.addEventListener('input', calcAll);
+      el.addEventListener('change', calcAll);
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  fillChips('acChip');
+  fillChips('lnChip');
+  initSegs();
+  initLight();
+  initTabs();
+  initInputs();
+  paintDiagrams();
+  paintLight();
+  calcAll();
+
+  $('btnAbout').addEventListener('click', function(){ $('sheet').classList.add('on'); });
+  $('btnClose').addEventListener('click', function(){ $('sheet').classList.remove('on'); });
+  $('sheet').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('on'); });
 })();
 </script>
 </body>
