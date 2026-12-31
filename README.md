@@ -72,7 +72,8 @@
 
 | 路径 | 说明 |
 |---|---|
-| [index.html](index.html) | 移动端单页计算器：相机 / 镜头 / 光源 / 飞拍 / 旋转中心五个页签，输入即算、离线可用 |
+| [index.html](index.html) | 移动端单页计算器：相机 / 镜头 / 光源 / 读码 / 飞拍 / 旋转中心六个页签，输入即算、离线可用 |
+| [assets/reader/](assets/reader/) | 读码页配图：PPM 公式、FOV 与模块关系、照明对比、最小 Mil 对照表 |
 | [assets/solid-glass.css](assets/solid-glass.css) | 「暖白玻璃」主题变量与材质样式 |
 | [assets/prism.html](assets/prism.html)、[assets/prism.png](assets/prism.png) | 图标/标识素材 |
 | [assets/JustSmart.png](assets/JustSmart.png) | 品牌素材 |

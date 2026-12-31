@@ -130,6 +130,15 @@
   ul.kb{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink-soft);line-height:1.75;}
   ul.kb b{color:var(--ink);}
 
+  /* ---------- 图片示例 ---------- */
+  .shot{margin:9px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fffdf8;}
+  .shot img{display:block;width:100%;height:auto;}
+  .shot p{margin:0;padding:6px 9px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.6;}
+  .shot.plain img{padding:8px 10px;background:#f8f3e8;}
+  .res.ok b{color:var(--green);}
+  .res.bad b{color:var(--red);}
+  .chip em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-left:4px;}
+
   /* ---------- 底部页签 ---------- */
   .tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:2px;
@@ -402,6 +411,69 @@
     </div>
   </section>
 
+  <!-- ================= 读码 ================= -->
+  <section class="page" id="page-reader">
+    <div class="card">
+      <h2>读码器 PPM 计算</h2>
+      <p class="hint">PPM（每模块像素）决定能否读码：二维码建议 ≥ 2.5，一维码建议 ≥ 1.5。</p>
+      <div class="shot plain"><img src="assets/reader/ppm-formula.png" alt="PPM 计算公式"><p>PPM =（读码器水平像素 × 条码模块尺寸 mm）÷ 水平视野宽度 mm</p></div>
+      <label class="row"><span>读码器水平像素</span><span class="inp"><input id="rdPix" type="number" step="any" inputmode="decimal" value="1280"><i>px</i></span></label>
+      <label class="row"><span>水平视野 FOV</span><span class="inp"><input id="rdFov" type="number" step="any" inputmode="decimal" value="100"><i>mm</i></span></label>
+      <label class="row"><span>模块尺寸</span><span class="inp"><input id="rdMil" type="number" step="any" inputmode="decimal" value="10"><i>mil</i></span></label>
+      <label class="row"><span>目标 PPM</span><span class="inp"><input id="rdTarget" type="number" step="any" inputmode="decimal" value="2.5"><i>PPM</i></span></label>
+      <div class="divider"></div>
+      <div class="res"><span>像素当量</span><b id="rdPxSize">—</b></div>
+      <div class="res"><span>模块尺寸</span><b id="rdMod">—</b></div>
+      <div class="res key"><span>实际 PPM</span><b id="rdPpm">—</b></div>
+      <div class="res" id="rdVerdictRow"><span>读取判定</span><b id="rdVerdict">—</b></div>
+      <div class="res"><span>该配置最小可读</span><b id="rdMinMil">—</b></div>
+      <div class="res"><span>PPM 达标的最大视野</span><b id="rdMaxFov">—</b></div>
+      <div class="shot"><img src="assets/reader/ppm-sample.jpg" alt="Data Matrix 8.10 PPM 成像示例"><p>实测示例：Data Matrix 在 8.1 PPM 下的成像，模块边界仍可分辨。</p></div>
+    </div>
+
+    <div class="card">
+      <h2>反推分辨率 / 视野</h2>
+      <p class="hint">先定最小 Mil 与目标 PPM，再决定要多少像素或能覆盖多大视野。</p>
+      <div class="seg" data-seg="rdMode">
+        <button data-v="pix" class="on">计算所需像素</button>
+        <button data-v="fov">计算最大视野</button>
+      </div>
+      <label class="row"><span>水平视野 FOV</span><span class="inp"><input id="revFov" type="number" step="any" inputmode="decimal" value="100"><i>mm</i></span></label>
+      <label class="row"><span>水平像素</span><span class="inp"><input id="revPix" type="number" step="any" inputmode="decimal" value="1280"><i>px</i></span></label>
+      <label class="row"><span>模块尺寸</span><span class="inp"><input id="revMil" type="number" step="any" inputmode="decimal" value="10"><i>mil</i></span></label>
+      <label class="row"><span>目标 PPM</span><span class="inp"><input id="revTarget" type="number" step="any" inputmode="decimal" value="2.5"><i>PPM</i></span></label>
+      <div class="divider"></div>
+      <div class="res key"><span>所需水平像素</span><b id="revNeedPix">—</b></div>
+      <div class="res"><span>建议分辨率档位</span><b id="revStd">—</b></div>
+      <div class="res"><span>该像素可覆盖视野</span><b id="revMaxFov">—</b></div>
+      <div class="res"><span>该配置 PPM</span><b id="revPpm">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>常用模块尺寸速查</h2>
+      <div class="chips" id="rdMilChips"></div>
+      <div class="note">1 mil = 0.0254 mm。点击可直接填入上面两张卡片的模块尺寸。</div>
+    </div>
+
+    <div class="card">
+      <h2>工作距离与最小 Mil 对照</h2>
+      <p class="hint">16 mm 镜头下，一维码最小模块与可读距离的对应关系。</p>
+      <div class="shot"><img src="assets/reader/mil-fov-table.jpg" alt="16mm 镜头下 1D 最小 mil 与读取距离对照表"></div>
+    </div>
+
+    <div class="card">
+      <h2>读码器选型三要素</h2>
+      <div class="shot"><img src="assets/reader/ppm-fov.png" alt="传感器、镜头与视野的关系"><p>分辨率：像素越多、视野越小，PPM 越高；先定最小 Mil，再定 FOV，最后反推像素。</p></div>
+      <div class="shot"><img src="assets/reader/reader-lighting.png" alt="明场、暗场与碗光照明对比"><p>照明：明场适合高对比标签与 DPM，暗场凸显点刻与激光码，碗光应对弧面与反光件。</p></div>
+      <ul class="kb">
+        <li><b>镜头</b>：S/C 接口按工作距离与所需分辨率选型；自动对焦或液态镜头可适应工距变化。</li>
+        <li><b>对焦</b>：失焦会让边缘像素溢散，等效 PPM 下降，务必按实际工距调焦。</li>
+        <li><b>曝光</b>：动态读取时曝光过长会产生拖影，需与产线速度、拖影像素一起核算。</li>
+        <li><b>对比度</b>：条码与底色对比不足时，用更高 PPM 或单色光/滤光片补偿。</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- ================= 飞拍 ================= -->
   <section class="page" id="page-fly">
     <div class="card">
@@ -478,6 +550,9 @@
   </button>
   <button data-page="light">
     <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg>光源
+  </button>
+  <button data-page="reader">
+    <svg viewBox="0 0 20 20"><path d="M3 4.5v11M5.5 4.5v11M8 4.5v8M10.5 4.5v11M13 4.5v8M15.5 4.5v11M17.5 4.5v11"/></svg>读码
   </button>
   <button data-page="fly">
     <svg viewBox="0 0 20 20"><path d="M3 14.5h14"/><path d="M5.5 11.5 8 6.5l3 3 3.5-5"/><circle cx="14.5" cy="4.5" r="1.6"/></svg>飞拍
@@ -704,6 +779,80 @@
     put('flMaxSpeed', f(prec * drag / val('flExp') * 1e6, 1) + ' mm/s');
   }
 
+  /* ---------- 读码器 ---------- */
+  var STD_RES = [[752, 480, '0.4 MP'], [1280, 1024, '1.3 MP'], [1600, 1200, '2 MP'], [2048, 1536, '3 MP'], [2448, 2048, '5 MP']];
+
+  function stdRes(px){
+    for(var i = 0; i < STD_RES.length; i++){
+      if(STD_RES[i][0] >= px) return STD_RES[i][0] + ' × ' + STD_RES[i][1] + '（' + STD_RES[i][2] + '）';
+    }
+    return '≥ ' + big(px) + ' px（需更高分辨率）';
+  }
+
+  function calcReader(){
+    // 主卡片：PPM 与 Mil 换算
+    var pw = val('rdPix'), fov = val('rdFov'), mil = val('rdMil'), target = val('rdTarget');
+    var pxSize = fov / pw;
+    var mod = mil * 0.0254;
+    var ppm = mod / pxSize;
+
+    put('rdPxSize', f(pxSize, 4) + ' mm/px');
+    put('rdMod', f(mod, 4) + ' mm');
+    put('rdPpm', f(ppm, 2));
+    put('rdMinMil', f(target * pxSize / 0.0254, 1) + ' mil');
+    put('rdMaxFov', f(pw * mod / target, 1) + ' mm');
+
+    var row = $('rdVerdictRow'), out = $('rdVerdict');
+    row.className = 'res';
+    if(!isFinite(ppm)){
+      out.textContent = '—';
+    }else if(ppm >= target){
+      out.textContent = '可稳定读取'; row.classList.add('ok');
+    }else if(ppm >= target * 0.85){
+      out.textContent = '临界，建议提升 PPM'; row.classList.add('warn');
+    }else{
+      out.textContent = '不足，易 No Read'; row.classList.add('bad');
+    }
+
+    // 反推卡片
+    var mode = segValue('rdMode');
+    var rfov = val('revFov'), rpix = val('revPix'), rmil = val('revMil'), rtarget = val('revTarget');
+    var rmod = rmil * 0.0254;
+    var need;
+    if(mode === 'pix'){
+      need = rfov * rtarget / rmod;      // 所需水平像素
+      setVal('revPix', need);
+      rpix = need;
+    }else{
+      rpix = val('revPix');
+      rfov = rpix * rmod / rtarget;      // 该像素可覆盖的最大视野
+      setVal('revFov', rfov);
+      need = rpix;
+    }
+    put('revNeedPix', big(need) + ' px');
+    put('revStd', stdRes(need));
+    put('revMaxFov', f(rpix * rmod / rtarget, 1) + ' mm');
+    put('revPpm', f(rmod / (rfov / rpix), 2));
+  }
+
+  function initMilChips(){
+    var box = $('rdMilChips');
+    if(!box) return;
+    [3, 5, 7.5, 10, 15, 20].forEach(function(m){
+      var b = document.createElement('button');
+      b.className = 'chip' + (m === 10 ? ' on' : '');
+      b.dataset.v = m;
+      b.innerHTML = m + ' mil<em>' + f(m * 0.0254, 4) + ' mm</em>';
+      b.addEventListener('click', function(){
+        box.querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on', x === b); });
+        setVal('rdMil', m);
+        setVal('revMil', m);
+        calcReader();
+      });
+      box.appendChild(b);
+    });
+  }
+
   /* ---------- 旋转中心 ---------- */
   function calcRot3(){
     var x1 = val('r3x1'), y1 = val('r3y1'), x2 = val('r3x2'), y2 = val('r3y2'), x3 = val('r3x3'), y3 = val('r3y3');
@@ -927,6 +1076,8 @@
             calcAperture();
           }else if(g.dataset.seg === 'ringMode'){
             calcRing();
+          }else if(g.dataset.seg === 'rdMode'){
+            calcReader();
           }
         });
       });
@@ -963,6 +1114,7 @@
   /* ---------- 统一重算 ---------- */
   function calcAll(){
     calcArea(); calcLine(); calcLens(); calcAperture(); calcDof(); calcRing(); calcFly();
+    calcReader();
     calcRot3(); calcRot2(); calcRotPoint();
   }
 
@@ -980,6 +1132,7 @@
   initLight();
   initTabs();
   initInputs();
+  initMilChips();
   paintDiagrams();
   paintLight();
   calcAll();
