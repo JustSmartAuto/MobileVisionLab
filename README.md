@@ -90,6 +90,8 @@ gradlew.bat :core:jvmTest
 ## 文档与技能
 
 - [docs/In-Sight-8900-数据手册.md](docs/In-Sight-8900-数据手册.md)：康耐视 In-Sight 8900 数据手册的中文整理版（含 28 张配图）。
+- [docs/应用商店上架实施方案.md](docs/应用商店上架实施方案.md)：国内安卓商店 / Google Play / App Store 的上架差距清单、6 阶段实施步骤、MVP 勾选表与合规话术。
+- `docs/公众号-*.md`：SensoPart 与度申科技的 Wafer ID 读码方案整理（保留 30 张原文配图）。
 - `docs/` 下另有 OPT 测量系统与 Cobra 镜头资料整理、精度/缺陷检测/相机选型知识页长图，以及与机型对应的光学参数表（`*.xlsx`）。
 - [.trae/skills/wenshushu-upload/SKILL.md](.trae/skills/wenshushu-upload/SKILL.md)：把构建产物打包上传文叔叔取分享链接的项目技能（APK/EXE 先打 zip 再传）。
 
