@@ -91,7 +91,7 @@
   .inp input[type=number]{-moz-appearance:textfield;}
   .inp i{font-style:normal;font-size:11px;color:var(--muted);min-width:26px;}
   .inp select{
-    height:38px;border:0;background:transparent;outline:none;
+    height:38px;max-width:200px;border:0;background:transparent;outline:none;
     font:inherit;font-size:14px;color:var(--ink);padding-right:2px;
   }
 
@@ -241,7 +241,14 @@
 
     <div class="card">
       <h2>相机实际选型校验</h2>
-      <p class="hint">已知相机像素与靶面，核算像元、分辨率与实际精度。</p>
+      <p class="hint">已知相机像素与靶面，核算像元、分辨率与实际精度。可下拉选择 In-Sight 8900 系列机型直接带出参数。</p>
+      <label class="row"><span>机型预设</span><span class="inp"><select id="acModel">
+        <option value="">自定义</option>
+        <option value="8900">IS8900（800×600）</option>
+        <option value="8902">IS8902（1920×1200）</option>
+        <option value="8905">IS8905（2448×2048）</option>
+        <option value="8912">IS8912（4096×3000）</option>
+      </select></span></label>
       <label class="row"><span>像素宽</span><span class="inp"><input id="acPixW" type="number" step="any" inputmode="decimal" value="1400"><i>px</i></span></label>
       <label class="row"><span>像素高</span><span class="inp"><input id="acPixH" type="number" step="any" inputmode="decimal" value="1200"><i>px</i></span></label>
       <label class="row"><span>芯片尺寸</span><span class="inp"><select id="acChip"></select></span></label>
@@ -586,9 +593,22 @@
     ['1/1.8"', 7.18,  5.32],
     ['2/3"',   8.8,   6.6],
     ['1"',     12.8,  9.6],
-    ['1.2"',   14.08, 10.56]
+    ['1.2"',   14.08, 10.56],
+    ['IS8900 靶面',  2.192, 1.644],
+    ['IS8902 靶面',  5.261, 3.288],
+    ['IS8905 靶面',  6.708, 5.612],
+    ['IS8912 靶面', 11.223, 8.22]
   ];
   var MB = 1048576;
+
+  /* ---------- In-Sight 8900 系列预设（数据手册 IS8900DS-CN-04-2025） ---------- */
+  // chip 为 CHIPS 下标；靶面尺寸 = 像元 2.74 μm × 像素数
+  var IS8900_MODELS = {
+    '8900': { pixW: 800,  pixH: 600,  chip: 9,  name: 'In-Sight 8900M/C' },
+    '8902': { pixW: 1920, pixH: 1200, chip: 10, name: 'In-Sight 8902M/C' },
+    '8905': { pixW: 2448, pixH: 2048, chip: 11, name: 'In-Sight 8905M/C' },
+    '8912': { pixW: 4096, pixH: 3000, chip: 12, name: 'In-Sight 8912M/C' }
+  };
 
   /* ---------- 小工具 ---------- */
   function $(id){ return document.getElementById(id); }
@@ -833,6 +853,19 @@
     put('revStd', stdRes(need));
     put('revMaxFov', f(rpix * rmod / rtarget, 1) + ' mm');
     put('revPpm', f(rmod / (rfov / rpix), 2));
+  }
+
+  function initModelPreset(){
+    var sel = $('acModel');
+    if(!sel) return;
+    sel.addEventListener('change', function(){
+      var m = IS8900_MODELS[sel.value];
+      if(!m){ calcArea(); return; }
+      setVal('acPixW', m.pixW);
+      setVal('acPixH', m.pixH);
+      $('acChip').value = String(m.chip);
+      calcArea();
+    });
   }
 
   function initMilChips(){
@@ -1131,6 +1164,7 @@
   initSegs();
   initLight();
   initTabs();
+  initModelPreset();
   initInputs();
   initMilChips();
   paintDiagrams();
