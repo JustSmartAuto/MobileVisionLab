@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// release 固定签名：证书与口令放在 src/keystore/ 下
+val keystorePropsFile = rootProject.file("keystore/keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+}
+val keystoreDir = rootProject.file("keystore")
 
 android {
     namespace = "com.justsmartauto.mobilevisionlab.app"
@@ -16,12 +25,26 @@ android {
         versionName = "27.1.1.8"
     }
 
+    signingConfigs {
+        create("release") {
+            if (!keystorePropsFile.exists()) {
+                throw GradleException("缺少签名配置：${keystorePropsFile.absolutePath}")
+            }
+            storeFile = File(keystoreDir, keystoreProps.getProperty("storeFile"))
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            // 用 debug 签名，保证 release 包可直接安装
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
