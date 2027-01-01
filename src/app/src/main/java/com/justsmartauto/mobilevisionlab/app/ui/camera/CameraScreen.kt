@@ -22,6 +22,8 @@ import com.justsmartauto.mobilevisionlab.app.ui.ResultRow
 import com.justsmartauto.mobilevisionlab.app.ui.SectionCap
 import com.justsmartauto.mobilevisionlab.app.ui.SegTabs
 import com.justsmartauto.mobilevisionlab.app.ui.SelectRow
+import com.justsmartauto.mobilevisionlab.app.ui.kb.KnowledgeData
+import com.justsmartauto.mobilevisionlab.app.ui.kb.KnowledgeSection
 
 @Composable
 fun CameraScreen() {
@@ -138,5 +140,11 @@ fun CameraScreen() {
             ResultRow("实际精度（按上方视野宽）", verify.realAcc)
             ResultRow("实际像素", verify.realPix)
         }
+
+        KnowledgeSection(
+            title = "选型常识",
+            hint = "工业相机选型的图文要点，点标题展开全文。",
+            articles = KnowledgeData.camera
+        )
     }
 }

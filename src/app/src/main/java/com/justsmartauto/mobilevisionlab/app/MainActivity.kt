@@ -11,13 +11,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
@@ -25,13 +31,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,6 +60,8 @@ import com.justsmartauto.mobilevisionlab.app.ui.MobileVisionLabTheme
 import com.justsmartauto.mobilevisionlab.app.ui.NoteBox
 import com.justsmartauto.mobilevisionlab.app.ui.camera.CameraScreen
 import com.justsmartauto.mobilevisionlab.app.ui.fly.FlyScreen
+import com.justsmartauto.mobilevisionlab.app.ui.kb.DefectScreen
+import com.justsmartauto.mobilevisionlab.app.ui.kb.PrecisionScreen
 import com.justsmartauto.mobilevisionlab.app.ui.lens.LensScreen
 import com.justsmartauto.mobilevisionlab.app.ui.light.LightScreen
 import com.justsmartauto.mobilevisionlab.app.ui.reader.ReaderScreen
@@ -71,7 +78,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val TAB_LABELS = listOf("相机", "镜头", "光源", "读码", "飞拍", "中心")
+private val TAB_LABELS = listOf("相机选型", "镜头选型", "精度", "缺陷检测", "光源", "读码", "飞拍", "中心")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,39 +86,36 @@ private fun AppRoot() {
     var tab by rememberSaveable { mutableStateOf(0) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     val stateHolder = rememberSaveableStateHolder()
+    val navListState = rememberLazyListState()
+
+    // 选中页签自动滚入可见区域（8 个页签在窄屏下需要横向滚动）
+    LaunchedEffect(tab) {
+        val visible = navListState.layoutInfo.visibleItemsInfo.any { it.index == tab }
+        if (!visible) navListState.animateScrollToItem(tab)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { TopBar(onAbout = { showAbout = true }) },
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 6.dp
             ) {
-                TAB_LABELS.forEachIndexed { index, label ->
-                    NavigationBarItem(
-                        selected = tab == index,
-                        onClick = { tab = index },
-                        icon = {
-                            TabIcon(
-                                kind = index,
-                                tint = if (tab == index) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        label = {
-                            Text(
-                                label,
-                                fontSize = 10.5.sp,
-                                fontWeight = if (tab == index) FontWeight.SemiBold else FontWeight.Normal
-                            )
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
+                LazyRow(
+                    state = navListState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(vertical = 4.dp)
+                ) {
+                    itemsIndexed(TAB_LABELS) { index, label ->
+                        NavTabItem(
+                            kind = index,
+                            label = label,
+                            selected = tab == index
+                        ) { tab = index }
+                    }
                 }
             }
         }
@@ -125,9 +129,11 @@ private fun AppRoot() {
                 when (tab) {
                     0 -> CameraScreen()
                     1 -> LensScreen()
-                    2 -> LightScreen()
-                    3 -> ReaderScreen()
-                    4 -> FlyScreen()
+                    2 -> PrecisionScreen()
+                    3 -> DefectScreen()
+                    4 -> LightScreen()
+                    5 -> ReaderScreen()
+                    6 -> FlyScreen()
                     else -> RotScreen()
                 }
             }
@@ -218,6 +224,38 @@ private fun TopBar(onAbout: () -> Unit) {
     }
 }
 
+/* ================= 底部页签（横向可滚动） ================= */
+
+@Composable
+private fun NavTabItem(kind: Int, label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .width(64.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (selected) colors.primary.copy(alpha = 0.13f) else Color.Transparent)
+                .padding(horizontal = 10.dp, vertical = 3.dp)
+        ) {
+            TabIcon(kind = kind, tint = if (selected) colors.primary else colors.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            label,
+            fontSize = 10.sp,
+            maxLines = 1,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) colors.primary else colors.onSurfaceVariant
+        )
+    }
+}
+
 /* ================= 页签图标（用 Canvas 复刻 index.html 的线性图标） ================= */
 
 @Composable
@@ -253,8 +291,30 @@ fun TabIcon(kind: Int, tint: Color) {
                 drawLine(tint, o(10f, 3.5f), o(10f, 5.5f), 1.5f * k, StrokeCap.Round)
                 drawLine(tint, o(10f, 14.5f), o(10f, 16.5f), 1.5f * k, StrokeCap.Round)
             }
-            // 光源：中心 + 八向射线
+            // 精度：圆 + 十字准线 + 圆心
             2 -> {
+                drawCircle(tint, radius = 7f * k, center = o(10f, 10f), style = stroke)
+                drawLine(tint, o(10f, 3f), o(10f, 17f), 1.5f * k, StrokeCap.Round)
+                drawLine(tint, o(3f, 10f), o(17f, 10f), 1.5f * k, StrokeCap.Round)
+                drawCircle(tint, radius = 1.5f * k, center = o(10f, 10f), style = stroke)
+            }
+            // 缺陷检测：方框 + 中心缺陷 + 四向标记
+            3 -> {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = o(3f, 3f),
+                    size = Size(14f * k, 14f * k),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * k),
+                    style = stroke
+                )
+                drawCircle(tint, radius = 3f * k, center = o(10f, 10f), style = stroke)
+                drawLine(tint, o(10f, 3f), o(10f, 6f), 1.5f * k, StrokeCap.Round)
+                drawLine(tint, o(17f, 10f), o(14f, 10f), 1.5f * k, StrokeCap.Round)
+                drawLine(tint, o(10f, 17f), o(10f, 14f), 1.5f * k, StrokeCap.Round)
+                drawLine(tint, o(3f, 10f), o(6f, 10f), 1.5f * k, StrokeCap.Round)
+            }
+            // 光源：中心 + 八向射线
+            4 -> {
                 drawCircle(tint, radius = 3.5f * k, center = o(10f, 10f), style = stroke)
                 drawLine(tint, o(10f, 2.5f), o(10f, 4.7f), 1.5f * k, StrokeCap.Round)
                 drawLine(tint, o(10f, 15.3f), o(10f, 17.5f), 1.5f * k, StrokeCap.Round)
@@ -266,14 +326,14 @@ fun TabIcon(kind: Int, tint: Color) {
                 drawLine(tint, o(6.3f, 13.7f), o(4.7f, 15.3f), 1.5f * k, StrokeCap.Round)
             }
             // 读码：竖条纹码
-            3 -> {
+            5 -> {
                 floatArrayOf(3f, 5.5f, 8f, 10.5f, 13f, 15.5f, 17.5f).forEach { x ->
                     val bottom = if (x == 8f || x == 13f) 12.5f else 15.5f
                     drawLine(tint, o(x, 4.5f), o(x, bottom), 1.4f * k, StrokeCap.Round)
                 }
             }
             // 飞拍：基线 + 折线 + 目标点
-            4 -> {
+            6 -> {
                 drawLine(tint, o(3f, 14.5f), o(17f, 14.5f), 1.5f * k, StrokeCap.Round)
                 val p = Path().apply {
                     moveTo(5.5f * k, 11.5f * k)
