@@ -1,0 +1,27 @@
+# 构建产物
+dist/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Android / Gradle
+src/.gradle/
+src/build/
+src/app/build/
+src/local.properties
+src/.kotlin/
+src/captures/
+.gradle/
+build/
+local.properties
+.kotlin/
+captures/
+*.iml
+.idea/
+
+# Python / 运行期杂项
+__pycache__/
+*.pyc
+*.log
