@@ -4,116 +4,97 @@
 
 # 移动视觉实验室 · Mobile Vision Lab
 
-**移动视觉实验室**把「机器视觉工具箱 V4.0」的视觉选型与计算能力搬到手机上。现场调试时不必开笔记本，用手机浏览器就能完成相机、镜头、光源的选型计算，飞拍参数换算和旋转中心求解，结果可以直接给客户或同事看。
+**一套机器视觉选型与计算工具，覆盖 Web、Android、Windows 与 iOS（规划中）。** 相机、镜头、光源选型，读码 PPM 换算，飞拍参数、旋转中心求解，外加精度与缺陷检测知识库——现场调试时掏出手机就能算，回到工位打开桌面端继续对参数。
 
-原程序是 Windows 桌面版（C# / .NET Framework 4.8 / WinForms），只能在装有注册授权的工控机上使用；移动视觉实验室以 Web 单页形式重写同一套计算逻辑，面向触屏与移动端，离线可用、无授权限制。
+计算逻辑只有一份（`core/` 共享模块），界面按平台各写：手机是触屏单页，桌面是多页签工作台。离线可用、无授权、无账号、不联网。
+
+## 功能模块
+
+| 页签 | 能做什么 |
+|---|---|
+| 相机选型 | 面阵/线阵「初步估算」（视野、精度、帧率、通信距离、颜色、拍照方式 → 最小像素、数据量、带宽、推荐接口、曝光方式）；「实际选型校验」支持靶面库与 **In-Sight 8900 系列机型预设**；底部「选型常识」8 篇图文 |
+| 镜头选型 | 焦距 / FOV / WD 三模式互算、视场角、光学倍率、精度、lp/mm；光圈 ↔ 进光孔径；前后景深；接圈 ↔ 物距；**Cobra（19 款）/ WWK 大靶面远心（224 款）预设** |
+| 精度 | 精度基础与误差传递：像素精度、重复精度、定位精度、测量精度与机械误差链，3 篇图文 |
+| 缺陷检测 | 产品本体干扰（纹理、曲面、反光）、缺陷标准定义、成像对比度与打光角度，7 篇图文 |
+| 光源 | 四步选型（形状 / 覆盖 / 颜色 / 角度）联动结论；明暗视场、点条背碗环同轴六种结构；色环与反射/偏振要点 |
+| 读码 | PPM =（水平像素 × 模块 mm）÷ 视野 mm，附判定、最小可读 mil、反推像素/视野、mil 速查、工距对照与选型三要素（含原图） |
+| 飞拍 | 限速求最大曝光、定曝光求最大速度（按允许拖影像素与运动方向换算） |
+| 中心 | 三点定圆、两点 + 逆旋转角度定圆、绕点旋转 |
+
+## 平台与产物
+
+| 平台 | 位置 | 技术栈 | 构建 | 产物 |
+|---|---|---|---|---|
+| Web | [index.html](index.html) | 原生 HTML/CSS/JS，零依赖 | 直接打开或 `python -m http.server 8080` | 单文件，可加到主屏离线用 |
+| Android | [src/](src) | Kotlin + Jetpack Compose（Material3） | `python build.py`（`--clean` 全量） | `dist/MobileVisionLab-<版本>-<时间戳>.apk` |
+| Windows | [windows/](windows) | Compose Desktop（Compose Multiplatform 1.7.3） | `python windows/build.py` | `dist/MobileVisionLab-win-<版本>-<时间戳>.zip`（app image，**内嵌 JRE**） |
+| iOS | [darwin/](darwin) | Compose Multiplatform（`MobileVisionLabKit` framework） | 需 macOS + Xcode：`./gradlew :darwin:linkDebugFrameworkIosSimulatorArm64` | 未在 Windows 上编译验证 |
+
+Web 版是原型与最快迭代面；Android 版是主力交付形态；Windows 版面向工位长期使用，自带运行时，拷走即用。
+
+## 架构
+
+```
+core/          纯 Kotlin 计算核心（commonMain，无 UI/平台依赖）
+├─ Calc.kt            相机 / 镜头 / 光圈 / 景深 / 接圈 / 飞拍 / 旋转中心 / 读码 PPM
+├─ LensPresets.kt     OPT Cobra 19 款 + WWK 远心 224 款
+└─ KnowledgeData.kt   18 篇知识文章（camera 8 / precision 3 / defect 7）
+src/           Android：8 个页签 + 知识页，独立 Gradle 构建
+windows/       Windows：左侧页签 + 滚动内容区，jpackage 内嵌运行时
+darwin/        iOS：DarwinApp() + MainViewController()，静态 framework
+docs/          资料整理：数据手册、光学参数、知识页长图、上架方案
+assets/        品牌图与读码页插图（knowledge/ 为知识页原图）
+dist/          全部构建产物（已 gitignore）
+```
+
+三条原则：
+1. **公式只有一份**：`core/` 是唯一真源，Web 的 `index.html` 内联 JS 与之逐条对齐（移植时用 202 组输出对拍验证）。
+2. **界面各写各的**：触屏用卡片 + 底部页签，桌面用侧栏 + 宽表格，不强行做成同一套布局。
+3. **先能离线**：没有任何网络请求、埋点与账号体系，计算全在本地。
+
+## 版本与发布
+
+- 当前版本 **27.1.1.8**（Android `versionCode 27010108`，包名 `com.justsmartauto.mobilevisionlab.app`）。
+- release 使用固定证书签名：证书与口令在 [src/keystore/](src/keystore)（`mobilevisionlab-release.jks` + `keystore.properties`），签名 SHA-256 `cb7bf6d1…93eced`。**换证书会导致老用户无法覆盖升级**，如要公开仓库，务必把该目录移出并另存备份。
+- APK / 压缩包等产物统一落 `dist/`，文件名带时间戳；`.gitignore` 已忽略 `*.apk`、`*.aab`、`dist/`、各平台构建目录与 `local.properties`。
+- 安卓 minSdk 24 / targetSdk 34；Windows 端通过 Compose `nativeDistributions` 生成 app image（`runtime/` 内为 JDK 21 运行时）。
+
+## 快速开始
+
+```sh
+# Web：直接打开，或起静态服务供手机同局域网访问
+start index.html
+python -m http.server 8080
+
+# Android：出 APK（需 JDK 21，路径写在 src/gradle.properties）
+python build.py            # 增量
+python build.py --clean    # 全量
+
+# Windows：出内嵌运行时的压缩包
+python windows/build.py
+
+# 共享核心单测（10 条公式断言）
+gradlew.bat :core:jvmTest
+```
+
+两个与中文路径有关的环境坑（脚本内已处理）：JDK 21 启动器解析 `@argfile` 会丢中文字符（核心测试用 ASCII 镜像目录绕过）；Compose 的 jlink/jpackage 在中文路径下会静默失败（`windows` 的 `buildDirectory` 指向 `%LOCALAPPDATA%`，并关闭 `stripNativeCommands` 以保留 `java.exe`）。
 
 ## 项目由来
 
-- 原始程序：`机器视觉工具箱V4.0.exe`，实为自解压包，落地后主程序为 `MVHelper.exe`，附带 `ChipSize.xlsx`（芯片尺寸库）、`MiniExcel.dll`、`zxing`（注册二维码）以及 `Helper/` 目录下的调试小工具。
-- 功能梳理方式：用 `ilspycmd`（ILSpy 8）反编译 `MVHelper.exe`，再通过反射实例化主窗体、递归遍历控件树拿到真实页签与控件文案（程序做了字符串混淆，静态阅读可读性差），结合计算方法的实现核对每个公式。
-- 重写目标：**同一套计算公式、更少的界面负担**。原程序一个页签内塞了三四个 GroupBox 与十几张示意图，手机上改为「单列卡片 + 输入即算 + 单位下拉」。
+- 起点是 Windows 桌面工具 `机器视觉工具箱V4.0.exe`（自解压包，主程序 `MVHelper.exe`，C# / .NET Framework 4.8 / WinForms，带机器码 + 注册码授权与试用次数限制）。
+- 功能梳理方式：`ilspycmd` 反编译 + 反射实例化主窗体遍历控件树取真实文案（程序做了字符串混淆），再逐段核对计算公式。
+- 之后把同一套算法重写为 Web 单页，再抽出 `core/` 供 Android / Windows / iOS 复用——**同一套公式、更少的界面负担**。
 
-## 原始程序的功能结构
+计算模型（相机最小像素与接口查表、镜头 `f = WD × 靶面 / FOV`、景深 `ΔL = FδL²/(f² ± FδL)`、接圈薄透镜互换、飞拍 `t = 精度 × 拖影像素 / 速度`、旋转中心三点外接圆与 `R = (d/2)/sin(θ/2)`、读码 `PPM = 像素 × 模块 ÷ 视野`）在 `core/Calc.kt` 中逐条落地，Web 版 `index.html` 保留同一份实现便于对照。
 
-反编译得到的 `FrmMain` 共六个页签，这也是本项目需要覆盖的功能全集：
+## 文档与技能
 
-| 页签 | 能力 | 关键输入 → 输出 |
-|---|---|---|
-| 工业相机选型 | 面阵相机「初步估算 / 实际选型」，线阵相机「初步估算 / 实际选型」 | 视野、检测精度、帧率/行频、颜色、拍照方式、通信距离 → 建议像素、建议帧率、数据带宽、推荐接口、曝光方式 |
-| 工业镜头选型 | 设定相机参数 → 计算焦距/FOV/WD；光圈与进光孔径互换；景深；接圈与物距变化量 | 像素、芯片尺寸、视野、工作距离 → 焦距、光学倍率、精度、视场角、前后景深、接圈值 |
-| 工业光源选型 | 四步选型法（形状、覆盖视野、颜色、角度）+ 基础知识图解 | 图像 OK/NG 对照、明/暗视场与背光、点光/条光/背光/碗光/环光/同轴结构、色环、光的反射 1~4、打光理论 |
-| 视觉飞拍计算 | 飞拍流程/架构简介 + 两种求解 | 相机像素、视野、允许拖影像素、运动方向、速度 → 最大曝光；曝光 → 最大速度 |
-| 旋转中心计算 | 三点定圆、两点 + 逆旋转角度定圆、绕点旋转 | 坐标点、角度 → 旋转中心、旋转半径、旋转后坐标 |
-| 辅助功能 | 一键启动外部调试工具 | ColorSPY、SocketTool、串口/Modbus 主从站、超级通信调试工具、截屏、虚拟串口、打包工具、HslCommunication |
-
-此外原程序带机器码 + 注册码/二维码授权和试用次数限制（`AuthorizationHelper`、`FrmRegister`、`Data.SetCount`）。移动端版本不继承这套授权机制。
-
-## 计算模型
-
-反编译代码中的实际公式，移动端重写时以此为准（`FOV` 为视野，`WD` 为工作距离，`δ` 为容许弥散圆，`F` 为光圈值）：
-
-**相机选型**
-
-- 最小像素：`Nw = FOVw / 精度`，`Nh = FOVh / 精度`，总像素 `N = Nw × Nh`
-- 相机档位（万像素）：`N × 0.0001`，向下匹配标准分辨率选型
-- 单帧数据量：`N / 1024²` MB（彩色按 3 通道 ×3），线阵为 `水平像素 × 行频(KHz) × 1000 / 1024²`
-- 建议帧率/行频：需求值 `× 1.1` 作为余量
-- 传输接口：按「单帧数据量 + 通信距离」查表推荐（USB3.0 / IEEE 1394b / Camera Link / GigE，超出量程时给 10GigE / CoaXPress 建议）
-- 实际选型：`像元 = 芯片宽 / 像素宽`，`实际精度 = FOV / 像素数`，`分辨率(lp/mm) = 1 / (2 × 精度)`，`实际像素 = 宽 × 高`
-
-**镜头选型**
-
-- 焦距：`f = WD × 靶面尺寸 / FOV`（也可按「计算 FOV」「计算 WD」反解）
-- 光学倍率：`β = 靶面尺寸 / FOV`；检测精度：`精度 = FOV / 像素数`；分辨率：`1 / (2 × 精度)`
-- 视场角：`2 × atan(靶面 / 2f)`
-- 光圈与进光孔径：`F = f / D`
-- 景深：`ΔL1 = FδL² / (f² + FδL)`，`ΔL2 = FδL² / (f² − FδL)`，总景深 `ΔL1 + ΔL2`（`L` 为对焦距离）
-- 接圈 / 物距变化量：按薄透镜公式 `1/f = 1/L + 1/L'` 互换
-
-**飞拍**
-
-- 最大曝光（限速保精度）：`t_max = (FOV长边 / 该方向像素) × 允许拖影像素 / 速度`
-- 最大速度（定曝光保精度）：`v_max = (FOV长边 / 该方向像素) × 允许拖影像素 / 曝光时间`
-
-**旋转中心**
-
-- 三点：三点外接圆圆心与半径（直线方程求解）
-- 两点 + 角度：弦长 `d`、旋转角 `θ` → `R = (d/2) / sin(θ/2)`，据此反算圆心
-- 绕点旋转：`x' = (x−cx)cosθ − (y−cy)sinθ + cx`，`y' = (y−cy)cosθ + (x−cx)sinθ + cy`
-
-## 移动端设计取向
-
-- **单页、零依赖**：纯 HTML/CSS/JS，无构建步骤，双击即用，可放入手机浏览器书签或添加到主屏幕离线使用。
-- **卡片式布局**：一个计算器一张卡片，输入框在上、结果在下，避免原程序的多面板分屏。
-- **输入即算 + 结果回填**：参数改变立刻重算；计算结果可回填到下一张卡片（例如相机精度 → 镜头精度校验）。
-- **单位与档位**：mm / μm / pixel / KHz / MB/s 统一下拉，标准分辨率与接口推荐以标签形式给出而非弹出对话框。
-- **内置芯片尺寸库**：迁移 `ChipSize.xlsx`（靶面型号 → 宽/高 mm），不必再选完芯片再手抄数值。
-- **知识图解保留**：光源选型的明暗视场、结构示意图、色环、反射示意等以可缩放的图片/矢量图呈现，手机竖屏也能看清。
-- **不要授权**：去掉机器码、试用次数与注册码流程。
-
-## 仓库现状
-
-| 路径 | 说明 |
-|---|---|
-| [index.html](index.html) | 移动端单页计算器：相机 / 镜头 / 光源 / 读码 / 飞拍 / 旋转中心六个页签，输入即算、离线可用 |
-| [assets/reader/](assets/reader/) | 读码页配图：PPM 公式、FOV 与模块关系、照明对比、最小 Mil 对照表 |
-| [assets/solid-glass.css](assets/solid-glass.css) | 「暖白玻璃」主题变量与材质样式 |
-| [assets/prism.html](assets/prism.html)、[assets/prism.png](assets/prism.png) | 图标/标识素材 |
-| [assets/JustSmart.png](assets/JustSmart.png) | 品牌素材 |
-| [LICENSE](LICENSE) | 许可证 |
-
-当前实现集中在单文件里（便于离线分享与直接打开），计算逻辑按函数分组：
-
-```
-index.html           单页应用（内联 CSS + <script>）
-├─ CHIPS             靶面尺寸库（1/4″ ~ 1.2″，来自 ChipSize.xlsx）
-├─ calcArea/calcLine 面阵、线阵相机选型
-├─ calcLens          焦距 / FOV / WD 互算
-├─ calcAperture      光圈与进光孔径
-├─ calcDof           前后景深与总景深
-├─ calcRing          接圈与物距互换
-├─ calcFly           飞拍最大曝光 / 最大速度
-├─ calcRot3/calcRot2/calcRotPoint  旋转中心与绕点旋转
-└─ DIAG_FOV/DIAG_STRUCT            光源视场与结构示意图（内联 SVG）
-```
-
-若要拆分为多文件，可按上表按模块拆成 `js/calc/*.js` 与 `js/data/chip-size.js`。
-
-## 运行与调试
-
-```sh
-# 直接打开
-start index.html
-
-# 或起一个静态服务，便于手机同一局域网访问
-python -m http.server 8080
-```
-
-手机访问 `http://<电脑IP>:8080`，用浏览器开发者工具的设备模拟（iPhone / Pixel）检查竖屏布局与触控尺寸。
+- [docs/In-Sight-8900-数据手册.md](docs/In-Sight-8900-数据手册.md)：康耐视 In-Sight 8900 数据手册的中文整理版（含 28 张配图）。
+- `docs/` 下另有 OPT 测量系统与 Cobra 镜头资料整理、精度/缺陷检测/相机选型知识页长图，以及与机型对应的光学参数表（`*.xlsx`）。
+- [.trae/skills/wenshushu-upload/SKILL.md](.trae/skills/wenshushu-upload/SKILL.md)：把构建产物打包上传文叔叔取分享链接的项目技能（APK/EXE 先打 zip 再传）。
 
 ## 说明
 
-本项目（移动视觉实验室）仅迁移自有工具的计算能力与交互形态。Cognex、In-Sight 等为其各自权利人的商标，界面风格借鉴不表示存在隶属或授权关系；反编译仅用于梳理自有程序的功能与公式，不包含原程序的授权、加密与注册逻辑。
+本项目仅迁移自有工具的计算能力与交互形态；知识库文章与配图来自公开资料整理，引用处保留原始出处，商业使用时请自行确认授权。Cognex、In-Sight、OPT、Cobra、WWK、Moritex 等为各自权利人的商标，文中提及仅用于说明选型对象，不表示存在隶属或授权关系。反编译仅用于梳理自有程序的功能与公式，不包含原程序的授权、加密与注册逻辑。
 
 许可证见 [LICENSE](LICENSE)。
