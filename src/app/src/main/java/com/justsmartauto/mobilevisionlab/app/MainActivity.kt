@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app
+package com.justsmartauto.mobilevisionlab.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -51,14 +51,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mobilevisionlab.app.ui.MobileVisionLabTheme
-import com.mobilevisionlab.app.ui.NoteBox
-import com.mobilevisionlab.app.ui.camera.CameraScreen
-import com.mobilevisionlab.app.ui.fly.FlyScreen
-import com.mobilevisionlab.app.ui.lens.LensScreen
-import com.mobilevisionlab.app.ui.light.LightScreen
-import com.mobilevisionlab.app.ui.reader.ReaderScreen
-import com.mobilevisionlab.app.ui.rot.RotScreen
+import com.justsmartauto.mobilevisionlab.app.ui.MobileVisionLabTheme
+import com.justsmartauto.mobilevisionlab.app.ui.NoteBox
+import com.justsmartauto.mobilevisionlab.app.ui.camera.CameraScreen
+import com.justsmartauto.mobilevisionlab.app.ui.fly.FlyScreen
+import com.justsmartauto.mobilevisionlab.app.ui.lens.LensScreen
+import com.justsmartauto.mobilevisionlab.app.ui.light.LightScreen
+import com.justsmartauto.mobilevisionlab.app.ui.reader.ReaderScreen
+import com.justsmartauto.mobilevisionlab.app.ui.rot.RotScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

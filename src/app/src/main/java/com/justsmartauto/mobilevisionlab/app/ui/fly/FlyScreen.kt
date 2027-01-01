@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app.ui.fly
+package com.justsmartauto.mobilevisionlab.app.ui.fly
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,12 +12,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mobilevisionlab.app.Calc
-import com.mobilevisionlab.app.ui.AppCard
-import com.mobilevisionlab.app.ui.InputRow
-import com.mobilevisionlab.app.ui.RowDivider
-import com.mobilevisionlab.app.ui.ResultRow
-import com.mobilevisionlab.app.ui.SelectRow
+import com.justsmartauto.mobilevisionlab.app.Calc
+import com.justsmartauto.mobilevisionlab.app.ui.AppCard
+import com.justsmartauto.mobilevisionlab.app.ui.InputRow
+import com.justsmartauto.mobilevisionlab.app.ui.RowDivider
+import com.justsmartauto.mobilevisionlab.app.ui.ResultRow
+import com.justsmartauto.mobilevisionlab.app.ui.SelectRow
 
 @Composable
 fun FlyScreen() {

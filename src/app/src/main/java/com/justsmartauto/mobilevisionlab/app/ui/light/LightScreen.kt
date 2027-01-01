@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app.ui.light
+package com.justsmartauto.mobilevisionlab.app.ui.light
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -31,13 +31,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.mobilevisionlab.app.Calc
-import com.mobilevisionlab.app.ui.AppCard
-import com.mobilevisionlab.app.ui.ChoiceChips
-import com.mobilevisionlab.app.ui.NoteBox
-import com.mobilevisionlab.app.ui.RowDivider
-import com.mobilevisionlab.app.ui.ResultRow
-import com.mobilevisionlab.app.ui.SectionCap
+import com.justsmartauto.mobilevisionlab.app.Calc
+import com.justsmartauto.mobilevisionlab.app.ui.AppCard
+import com.justsmartauto.mobilevisionlab.app.ui.ChoiceChips
+import com.justsmartauto.mobilevisionlab.app.ui.NoteBox
+import com.justsmartauto.mobilevisionlab.app.ui.RowDivider
+import com.justsmartauto.mobilevisionlab.app.ui.ResultRow
+import com.justsmartauto.mobilevisionlab.app.ui.SectionCap
 
 @Composable
 fun LightScreen() {

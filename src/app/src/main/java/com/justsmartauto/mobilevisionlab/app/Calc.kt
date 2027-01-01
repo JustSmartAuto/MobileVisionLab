@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app
+package com.justsmartauto.mobilevisionlab.app
 
 import java.math.BigDecimal
 import java.math.RoundingMode

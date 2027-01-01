@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app.ui
+package com.justsmartauto.mobilevisionlab.app.ui
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme

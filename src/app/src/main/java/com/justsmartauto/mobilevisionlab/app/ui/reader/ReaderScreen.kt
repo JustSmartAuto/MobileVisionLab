@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app.ui.reader
+package com.justsmartauto.mobilevisionlab.app.ui.reader
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,16 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mobilevisionlab.app.Calc
-import com.mobilevisionlab.app.R
-import com.mobilevisionlab.app.ui.AppCard
-import com.mobilevisionlab.app.ui.ChoiceChips
-import com.mobilevisionlab.app.ui.FigureImage
-import com.mobilevisionlab.app.ui.InputRow
-import com.mobilevisionlab.app.ui.NoteBox
-import com.mobilevisionlab.app.ui.RowDivider
-import com.mobilevisionlab.app.ui.ResultRow
-import com.mobilevisionlab.app.ui.SegTabs
+import com.justsmartauto.mobilevisionlab.app.Calc
+import com.justsmartauto.mobilevisionlab.app.R
+import com.justsmartauto.mobilevisionlab.app.ui.AppCard
+import com.justsmartauto.mobilevisionlab.app.ui.ChoiceChips
+import com.justsmartauto.mobilevisionlab.app.ui.FigureImage
+import com.justsmartauto.mobilevisionlab.app.ui.InputRow
+import com.justsmartauto.mobilevisionlab.app.ui.NoteBox
+import com.justsmartauto.mobilevisionlab.app.ui.RowDivider
+import com.justsmartauto.mobilevisionlab.app.ui.ResultRow
+import com.justsmartauto.mobilevisionlab.app.ui.SegTabs
 
 @Composable
 fun ReaderScreen() {

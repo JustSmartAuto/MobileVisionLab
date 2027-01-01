@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app
+package com.justsmartauto.mobilevisionlab.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

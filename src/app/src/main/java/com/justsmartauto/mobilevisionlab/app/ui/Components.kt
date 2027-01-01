@@ -1,4 +1,4 @@
-package com.mobilevisionlab.app.ui
+package com.justsmartauto.mobilevisionlab.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke

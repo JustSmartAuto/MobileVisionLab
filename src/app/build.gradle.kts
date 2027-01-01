@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.mobilevisionlab.app"
+    namespace = "com.justsmartauto.mobilevisionlab.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.mobilevisionlab.app"
+        applicationId = "com.justsmartauto.mobilevisionlab.app"
         minSdk = 24
         targetSdk = 34
         versionCode = 27010108
