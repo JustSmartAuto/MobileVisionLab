@@ -22,8 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mobilevisionlab.app.Calc
+import com.mobilevisionlab.app.R
 import com.mobilevisionlab.app.ui.AppCard
 import com.mobilevisionlab.app.ui.ChoiceChips
+import com.mobilevisionlab.app.ui.FigureImage
 import com.mobilevisionlab.app.ui.InputRow
 import com.mobilevisionlab.app.ui.NoteBox
 import com.mobilevisionlab.app.ui.RowDivider
@@ -76,6 +78,7 @@ fun ReaderScreen() {
             hint = "PPM（每模块像素）决定能否读码：二维码建议 ≥ 2.5，一维码建议 ≥ 1.5。"
         ) {
             NoteBox("PPM =（读码器水平像素 × 条码模块尺寸 mm）÷ 水平视野宽度 mm")
+            FigureImage(R.drawable.ppm_formula, "PPM 计算公式")
             Spacer(Modifier.height(4.dp))
             InputRow("读码器水平像素", "px", rdPix, { rdPix = it })
             InputRow("水平视野 FOV", "mm", rdFov, { rdFov = it })
@@ -89,6 +92,7 @@ fun ReaderScreen() {
             ResultRow("读取判定", main.verdict, tone = verdictTone)
             ResultRow("该配置最小可读", main.minMil)
             ResultRow("PPM 达标的最大视野", main.maxFov)
+            FigureImage(R.drawable.ppm_sample, "实测示例：Data Matrix 在 8.1 PPM 下的成像，模块边界仍可分辨")
         }
 
         AppCard(
@@ -130,12 +134,15 @@ fun ReaderScreen() {
             hint = "16 mm 镜头下，一维码最小模块与可读距离的对应关系。"
         ) {
             NoteBox("模块越小，需要的 PPM 越高、可读工作距离越短。先用「该配置最小可读」锁定 PPM，再按实际工距反推镜头焦距；距离不足时优先缩短工距或换更短焦镜头。")
+            FigureImage(R.drawable.mil_fov_table, "16 mm 镜头下 1D 最小模块（mil）与读取距离（mm）对照表")
         }
 
         AppCard(title = "读码器选型三要素") {
             NoteBox("分辨率：像素越多、视野越小，PPM 越高；先定最小 Mil，再定 FOV，最后反推像素。")
+            FigureImage(R.drawable.ppm_fov, "传感器、镜头与视野的关系：PPM 由像素与视野共同决定")
             Spacer(Modifier.height(6.dp))
             NoteBox("照明：明场适合高对比标签与 DPM，暗场凸显点刻与激光码，碗光应对弧面与反光件。")
+            FigureImage(R.drawable.reader_lighting, "明场 / 暗场 / 碗光 三种照明下的读码效果对比")
             Spacer(Modifier.height(6.dp))
             KnowledgeItem("镜头", "S/C 接口按工作距离与所需分辨率选型；自动对焦或液态镜头可适应工距变化。")
             KnowledgeItem("对焦", "失焦会让边缘像素溢散，等效 PPM 下降，务必按实际工距调焦。")
